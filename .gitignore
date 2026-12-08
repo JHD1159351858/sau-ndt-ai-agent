@@ -3,6 +3,14 @@
 .env.local
 .env.*.local
 
+# ============ Next.js & Node ============
+node_modules/
+.next/
+out/
+.vercel/
+.local-data/
+next-env.d.ts
+
 # ============ Python 虚拟环境与缓存 ============
 venv/
 .venv/
@@ -12,10 +20,9 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# ============ 前端依赖与构建产物 ============
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
+# ============ 旧目录与构建产物 ============
+frontend/
+legacy-python/答题小程序/缺陷照片/
 
 # ============ IDE 与工具配置 ============
 .idea/
@@ -24,11 +31,9 @@ frontend/.vite/
 .DS_Store
 Thumbs.db
 
-# ============ 运行时生成物 ============
+# ============ 运行时生成物与超大附件 ============
 output/
 materials/
-
-# ============ 超大媒体、演示视频与答辩附件 ============
 *.mp4
 *.mov
 *.avi
