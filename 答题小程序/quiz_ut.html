@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>超声检测 - 知识答题</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: linear-gradient(135deg, #0c0e21 0%, #1e2238 100%); color: #e0e0e0; min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; padding: 25px; background: rgba(30,34,56,0.9); border-radius: 15px; border: 2px solid #51cf66; }
+        .back-btn { display: inline-block; color: #51cf66; text-decoration: none; font-size: 0.9rem; margin-bottom: 10px; padding: 5px 12px; border: 1px solid #51cf66; border-radius: 20px; transition: all 0.2s; }
+        .back-btn:hover { background: #51cf66; color: #0c0e21; }
+        h1 { font-size: 2rem; color: #51cf66; text-shadow: 0 0 15px rgba(81,207,102,0.4); margin: 10px 0 5px; }
+        .subtitle { color: #888; font-size: 0.9rem; }
+        .progress-bar { background: rgba(40,44,68,0.9); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #333; }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9rem; color: #aaa; }
+        .progress-track { background: #1e2238; border-radius: 10px; height: 10px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #51cf66, #ffd700); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+        .score-display { font-size: 1.1rem; font-weight: bold; color: #ffd700; }
+        .module-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; border: 1px solid #444; border-radius: 20px; background: rgba(40,44,68,0.7); color: #aaa; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .tab-btn.active { background: #51cf66; color: #0c0e21; border-color: #51cf66; font-weight: bold; }
+        .question-card { background: rgba(30,34,56,0.9); border-radius: 15px; padding: 30px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .q-number { background: #51cf66; color: #0c0e21; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
+        .q-type { color: #888; font-size: 0.85rem; }
+        .question-text { font-size: 1.05rem; color: #e0e0e0; line-height: 1.7; margin-bottom: 20px; font-weight: 500; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 13px 18px; border-radius: 10px; border: 1px solid #444; background: rgba(40,44,68,0.6); cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 10px; }
+        .option:hover { border-color: #51cf66; background: rgba(81,207,102,0.1); }
+        .option.selected { border-color: #51cf66; background: rgba(81,207,102,0.2); }
+        .option.correct { border-color: #51cf66; background: rgba(81,207,102,0.25); }
+        .option.wrong { border-color: #ff4444; background: rgba(255,68,68,0.2); }
+        .option.show-correct { border-color: #51cf66; background: rgba(81,207,102,0.15); }
+        .option-label { min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; background: rgba(255,255,255,0.1); flex-shrink: 0; margin-top: 1px; }
+        .option.correct .option-label, .option.show-correct .option-label { background: #51cf66; color: #0c0e21; }
+        .option.wrong .option-label { background: #ff4444; color: #fff; }
+        .option.selected:not(.correct):not(.wrong) .option-label { background: #51cf66; color: #0c0e21; }
+        .option-text { flex: 1; line-height: 1.5; color: #ddd; font-size: 0.95rem; }
+        .explanation { margin-top: 15px; padding: 15px; background: rgba(255,215,0,0.08); border-left: 3px solid #ffd700; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #ccc; line-height: 1.6; display: none; }
+        .explanation.show { display: block; }
+        .explanation strong { color: #ffd700; }
+        .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn { padding: 10px 24px; border: none; border-radius: 25px; cursor: pointer; font-size: 0.95rem; font-weight: bold; transition: all 0.2s; }
+        .btn-submit { background: #51cf66; color: #0c0e21; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(81,207,102,0.4); }
+        .btn-next { background: #ffd700; color: #0c0e21; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,215,0,0.4); }
+        .btn:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; box-shadow: none; }
+        .result-panel { background: rgba(30,34,56,0.95); border-radius: 15px; padding: 40px; text-align: center; border: 2px solid #51cf66; display: none; }
+        .result-panel.show { display: block; }
+        .result-score { font-size: 3.5rem; font-weight: bold; color: #ffd700; margin: 15px 0; }
+        .result-msg { font-size: 1.1rem; color: #ccc; margin-bottom: 25px; }
+        .btn-retry { background: #51cf66; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; }
+        .btn-retry:hover { transform: translateY(-2px); }
+        .btn-home { background: #ffd700; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn-home:hover { transform: translateY(-2px); }
+        .module-title { font-size: 1.2rem; color: #51cf66; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="index.html" class="back-btn">← 返回主页</a>
+        <h1>🔊 超声检测</h1>
+        <p class="subtitle">Ultrasonic Testing (UT)</p>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-info">
+            <span id="progressText">第 1 题 / 共 <span id="totalQ">0</span> 题</span>
+            <span class="score-display">得分: <span id="scoreVal">0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="module-tabs" id="moduleTabs"></div>
+
+    <div id="quizArea">
+        <div class="question-card">
+            <div class="question-header">
+                <span class="q-number" id="qNumber">第1题</span>
+                <span class="q-type" id="qType">单选题</span>
+            </div>
+            <div class="module-title" id="moduleTitle"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="explanation" id="explanation"></div>
+            <div class="btn-row">
+                <button class="btn btn-submit" id="submitBtn" onclick="submitAnswer()">确认答案</button>
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+        <h2>🎉 答题完成！</h2>
+        <div class="result-score" id="finalScore">0分</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div id="moduleScores" style="margin-bottom:25px;"></div>
+        <button class="btn-retry" onclick="retryQuiz()">重新答题</button>
+        <a href="index.html" class="btn-home">返回主页</a>
+    </div>
+</div>
+
+<script>
+const quizData = {
+    modules: [
+        {
+            id: 'principle',
+            name: '检测原理',
+            questions: [
+                {
+                    text: '超声检测（UT）的基本原理是什么？',
+                    options: [
+                        '利用电磁感应在工件中产生涡流，通过涡流变化检测缺陷',
+                        '利用超声波（频率>20kHz的弹性波）在材料中传播时，遇到缺陷界面产生反射回波，通过分析回波的时间和幅度确定缺陷位置和大小',
+                        '利用射线穿透工件，通过底片显示缺陷投影',
+                        '利用液体渗透进入开口缺陷，通过显像剂显示缺陷'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测原理：超声探头发出高频超声波（通常0.5~20MHz）传入工件，当声波遇到缺陷（声阻抗不连续界面，如裂纹、气孔、夹渣）时，部分声波在界面处被反射回来，探头接收回波信号。根据回波到达时间（声波传播时间×声速/2 = 缺陷深度），和回波幅度（反映缺陷大小），判断缺陷的位置、深度和当量大小。'
+                },
+                {
+                    text: '超声检测中，声阻抗（Z）的定义是什么？它的重要性体现在哪里？',
+                    options: [
+                        '声阻抗是声波的传播速度，决定超声波能否进入材料',
+                        '声阻抗Z=ρ×c（密度×声速），两种介质声阻抗差越大，界面反射率越高；缺陷处声阻抗突变是产生回波的根本原因',
+                        '声阻抗是材料的硬度指标，与检测无关',
+                        '声阻抗只影响超声波的频率，不影响反射率'
+                    ],
+                    correct: 1,
+                    explanation: '声阻抗Z = ρ×c（材料密度ρ乘以声速c），单位为Pa·s/m。当超声波从一种介质进入另一种声阻抗不同的介质时，在界面处发生反射和透射。声阻抗差越大，反射率越高。气孔（空气Z≈400）与钢（Z≈4.7×10⁷）的声阻抗差极大，因此气孔对超声波几乎是全反射，这是超声检测能发现缺陷的物理基础。'
+                },
+                {
+                    text: '超声检测中，脉冲回波法的主要显示模式包括？',
+                    options: [
+                        '只有A扫描一种模式',
+                        'A扫描（波形显示，横轴时间/深度，纵轴幅度）、B扫描（截面图）、C扫描（俯视图）',
+                        '主要使用图像显示，不使用波形显示',
+                        '超声检测没有显示模式，靠耳机听声音判断'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测显示模式：①A扫描（A-scan）：最基本模式，显示回波幅度vs时间（深度）的波形图，用于确定缺陷深度和当量大小；②B扫描：探头沿一个方向扫描，显示工件截面图（深度vs扫查位置），反映缺陷纵截面分布；③C扫描：平面扫描，显示缺陷俯视图，反映缺陷在平面内的分布。相控阵超声（PAUT）可实时生成多种显示。'
+                },
+                {
+                    text: '超声波在固体中传播的波型主要有哪几种？各自特点是什么？',
+                    options: [
+                        '只有纵波（压缩波）一种',
+                        '纵波（质点振动方向平行传播方向，速度最快）、横波（剪切波，质点振动垂直传播方向）、表面波（瑞利波，沿表面传播）',
+                        '只有横波和表面波两种',
+                        '超声波只能以液体中的压力波形式传播'
+                    ],
+                    correct: 1,
+                    explanation: '超声波在固体中的主要波型：①纵波（P波/压缩波）：质点振动方向平行于传播方向，可在固、液、气中传播，速度最快（钢中约5920m/s），用于直探头检测；②横波（S波/剪切波）：质点振动垂直传播方向，只能在固体中传播（钢中约3230m/s），用于斜探头检测焊缝、管材等；③表面波（瑞利波）：沿固体表面传播，用于检测表面缺陷；④板波（兰姆波）：在薄板中传播，用于薄板检测。'
+                },
+                {
+                    text: '超声检测中，近场区（盲区）的概念是指什么？',
+                    options: [
+                        '距离探头最远、信号最弱的区域',
+                        '紧邻探头的区域，声压分布不均匀、波动剧烈，在此区域内缺陷回波不可靠，是检测的盲区',
+                        '工件底部的区域',
+                        '水浸法检测中水层所在区域'
+                    ],
+                    correct: 1,
+                    explanation: '近场区（菲涅尔区，Near Field Zone）：在探头前方近距离范围内（长度N = D²f/4c，D为晶片直径，f为频率，c为声速），声压分布极不均匀，出现多个极大和极小值，使得缺陷回波幅度与缺陷大小的对应关系失真。在近场区内无法准确评定缺陷大小，是超声检测的盲区。实际检测中通过选择合适探头、调整检测面等方式避免在近场区内评定缺陷。'
+                }
+            ]
+        },
+        {
+            id: 'pros_cons',
+            name: '检测优缺点',
+            questions: [
+                {
+                    text: '超声检测最突出的优点是？',
+                    options: [
+                        '可以获得永久性图像记录',
+                        '穿透能力强（可检测数米厚度）、对面型缺陷（裂纹）灵敏度高、可确定缺陷深度位置、无辐射危害、设备便携',
+                        '不需要接触工件即可检测',
+                        '对任何材料都有效，包括非导体'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测的主要优点：①穿透能力极强，可检测几米厚的金属；②对平面型缺陷（裂纹、未熔合、分层）灵敏度高；③能确定缺陷的位置（深度）、大小（当量直径）和延伸范围；④无辐射危害，操作安全；⑤设备轻便，适合现场检测；⑥检测速度较快；⑦可适用于多种材料（金属、陶瓷、复合材料等）。'
+                },
+                {
+                    text: '超声检测的主要局限性是？',
+                    options: [
+                        '只能检测铁磁性材料',
+                        '对粗晶材料（如铸铁、奥氏体钢焊缝）检测困难；需要耦合剂；对表面开口缺陷灵敏度低；检测结果不直观，依赖操作人员技能',
+                        '不能检测焊缝',
+                        '检测成本比射线检测高很多'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测的主要局限：①粗晶材料（铸铁、奥氏体不锈钢焊缝等）晶粒散射强，信噪比低，检测困难；②必须使用耦合剂（油、水、甘油等）确保声波进入工件；③表面及近表面缺陷因位于盲区内，检测可靠性低；④检测结果不直观（A扫描波形），对操作人员技能要求高；⑤工件形状、表面粗糙度对检测影响大；⑥传统UT结果难以永久存档（PAUT可改善）。'
+                },
+                {
+                    text: '相控阵超声检测（PAUT）相比传统单晶探头超声检测的优势是？',
+                    options: [
+                        'PAUT比传统UT检测速度慢，但精度更高',
+                        '通过多晶片时序激发实现声束偏转和聚焦，可快速扫查、实时成像、提高对复杂几何形状工件的检测覆盖率',
+                        'PAUT不需要耦合剂',
+                        'PAUT只适用于薄板检测'
+                    ],
+                    correct: 1,
+                    explanation: '相控阵超声（PAUT）通过独立控制阵列探头各晶片的激发延迟时间，实现：①声束电子偏转（无需移动探头即可改变角度）；②声束聚焦（提高分辨率）；③快速扫描（一次扫查覆盖多个角度）；④实时成像（扇形扫描图、B扫描等），结果更直观；⑤检测速度更快；⑥对复杂几何形状（如T形接头）覆盖更全面。PAUT正在成为工业UT的主流技术。'
+                },
+                {
+                    text: '超声检测中，为什么要使用耦合剂？常用耦合剂有哪些？',
+                    options: [
+                        '耦合剂用于冷却探头，防止过热',
+                        '探头与工件间存在空气间隙，空气声阻抗极低导致超声波几乎全反射；耦合剂（油、水、甘油等）填充间隙，将超声波有效传入工件',
+                        '耦合剂用于增大超声波频率，提高灵敏度',
+                        '耦合剂仅用于水浸法，接触法不需要'
+                    ],
+                    correct: 1,
+                    explanation: '探头晶片与工件表面之间如有空气间隙，由于空气声阻抗（~400 Pa·s/m）与金属（~10⁷ Pa·s/m）差异极大，超声波几乎100%反射，无法进入工件。耦合剂填充表面微观凹凸处的空气，使超声波顺利传入工件。常用耦合剂：机油、甘油、水（水浸法）、专用超声耦合剂（高黏度油脂）。选择依据：工件材质、温度、表面状态、卫生要求。'
+                },
+                {
+                    text: '超声检测的DAC曲线（距离-波幅曲线）的用途是？',
+                    options: [
+                        '用于绘制工件的几何形状',
+                        '以参考反射体（平底孔或横孔）在不同深度的回波幅度绘制基准曲线，用于比较工件中缺陷回波与基准的相对大小，从而评定缺陷当量',
+                        '用于计算工件的声速',
+                        '用于控制仪器的增益设置'
+                    ],
+                    correct: 1,
+                    explanation: 'DAC曲线（Distance-Amplitude Correction）：利用标准试块上的已知参考反射体（如平底孔φ2、横孔φ3等），在不同深度测量回波幅度，连成曲线，作为评定基准。检测时将工件中缺陷回波与DAC曲线（评定线、定量线、判废线）比较，判断缺陷当量（等效平底孔直径）和评定等级。是超声检测定量评定缺陷的主要方法。'
+                }
+            ]
+        },
+        {
+            id: 'equipment',
+            name: '检测设备结构',
+            questions: [
+                {
+                    text: '超声检测仪的主要组成部分包括？',
+                    options: [
+                        '只包含探头和信号放大器',
+                        '脉冲发射/接收器、时间基准发生器（扫描发生器）、放大器、显示器（A扫描荧光屏/数字屏）、闸门和测量电路',
+                        '主要包含磁化线圈和电流源',
+                        '由X射线管、高压电源和成像探测器组成'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测仪（脉冲反射式）主要组成：①脉冲发射电路：产生高压短脉冲激励探头晶片振动；②接收放大器：放大探头接收到的微弱回波信号；③时基扫描电路：产生水平扫描（代表时间/深度）；④显示器：显示A扫描波形（始波、底波、缺陷波）；⑤闸门电路：设定报警区间，实现自动报警；⑥数字处理器（现代仪器）：信号数字化、存储、DAC曲线等。探头（换能器）是独立外接的关键部件。'
+                },
+                {
+                    text: '超声探头（换能器）的核心元件是什么？其工作原理是？',
+                    options: [
+                        '线圈，利用电磁感应产生超声波',
+                        '压电晶片（如PZT压电陶瓷），利用压电效应将电脉冲转换为机械振动（发射超声波），反向将接收到的振动转换为电信号',
+                        '温度传感器，利用热效应产生超声波',
+                        '光纤，利用光信号产生超声波'
+                    ],
+                    correct: 1,
+                    explanation: '超声探头的核心是压电晶片，利用压电效应工作：①发射：施加高压电脉冲时，晶片产生机械形变（逆压电效应），发出超声波；②接收：超声回波使晶片产生机械振动，晶片产生相应电信号（正压电效应）。常用压电材料：锆钛酸铅（PZT）陶瓷，也有石英、PVDF（聚偏二氟乙烯）等。晶片背衬阻尼材料控制脉冲宽度，决定分辨率。'
+                },
+                {
+                    text: '超声检测中，直探头和斜探头的用途有什么区别？',
+                    options: [
+                        '两种探头用途完全相同，可以互换使用',
+                        '直探头发出垂直于检测面的纵波，主要用于检测平板、锻件等平行于检测面的层状缺陷；斜探头发出斜入射波（折射横波），主要用于检测焊缝、管材等垂直或斜向缺陷',
+                        '直探头用于表面检测，斜探头用于内部检测',
+                        '斜探头只用于相控阵检测，直探头只用于常规超声检测'
+                    ],
+                    correct: 1,
+                    explanation: '直探头（0°探头）：纵波垂直入射，声束垂直工件表面，主要检测平行于检测面的缺陷（层状缺陷、横向裂纹、平底孔等），适用于板材、锻件、铸件等。斜探头（角度探头，常用角度：45°、60°、70°等）：利用折射产生斜入射横波，声束与工件表面成一定角度，专门用于检测焊缝（纵向和横向裂纹、未熔合、未焊透）、T形接头、管材环焊缝等。'
+                },
+                {
+                    text: '超声检测中，标准试块（如CSK-IA）的作用是？',
+                    options: [
+                        '用于制造超声探头',
+                        '用于校准仪器（调零点、时基线比例、灵敏度），验证探头性能，并作为缺陷评定的对比基准',
+                        '用于防止工件在检测时移动',
+                        '标准试块只用于训练，实际检测不使用'
+                    ],
+                    correct: 1,
+                    explanation: '标准试块（如GB/T 11345规定的CSK系列）用于：①调节仪器时基线比例（声速校准）；②调节仪器灵敏度（基准灵敏度）；③测量探头折射角（斜探头K值校准）；④验证探头性能（盲区、分辨率、水平线性、垂直线性）；⑤绘制DAC曲线（对比试块上的参考反射体）。标准试块的材质、形状、尺寸均有严格规定，定期校准是检测质量的重要保证。'
+                },
+                {
+                    text: '电磁超声换能器（EMAT）与传统压电探头相比，主要优势是？',
+                    options: [
+                        'EMAT灵敏度比压电探头高10倍以上',
+                        '无需耦合剂，可对非接触或高温工件检测，不受表面状态影响，可激发多种波型',
+                        'EMAT价格更便宜，寿命更长',
+                        'EMAT只适用于磁性材料的检测'
+                    ],
+                    correct: 1,
+                    explanation: '电磁超声换能器（EMAT）通过洛伦兹力或磁致伸缩效应在工件中直接激发超声波：①最大优势：无需耦合剂（非接触式或极小间隙），适用于高温工件、粗糙表面、在线检测；②可在工件中直接激发横波、瑞利波、板波等多种波型；③缺点：灵敏度比压电探头低，需要工件为导电（对磁性材料还需有磁性），设备相对复杂。广泛用于钢管、钢轨等高速在线检测。'
+                }
+            ]
+        },
+        {
+            id: 'procedure',
+            name: '检测流程',
+            questions: [
+                {
+                    text: '超声检测的基本操作流程是？',
+                    options: [
+                        '直接扫查 → 判断结果 → 出具报告',
+                        '检测前准备（工艺文件、参数确认）→ 仪器校准（时基、灵敏度）→ 工件表面处理和耦合 → 系统扫查 → 缺陷定位定量 → 评定 → 记录报告',
+                        '施加耦合剂 → 随机扫查 → 估计缺陷数量',
+                        '底面回波调试 → 扫查 → 只记录判废缺陷'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测标准流程：①检测前准备：审查技术文件，选择探头（频率、尺寸、角度）、仪器；②仪器校准：用标准试块调节时基线比例（声速校准）和灵敏度（DAC基准）；③工件准备：清理检测表面（粗糙度≤Ra6.3μm），施加耦合剂；④扫查：按规定扫查覆盖率（>15mm重叠）系统扫查；⑤发现回波时：精确定位（深度、位置）、定量（当量大小）、定性（判断缺陷类型）；⑥按标准评定等级；⑦填写检测记录和报告。'
+                },
+                {
+                    text: '超声检测中，发现缺陷回波后，如何确定缺陷的位置（深度）？',
+                    options: [
+                        '根据回波幅度大小判断深度，幅度越大深度越浅',
+                        '根据回波在时基线上的位置（时间）计算：深度 = 声速 × 传播时间/2（脉冲回波法，声波往返）',
+                        '通过改变探头频率来判断深度',
+                        '深度无法通过超声检测确定'
+                    ],
+                    correct: 1,
+                    explanation: '脉冲回波法缺陷定位：探头发出超声波，声波经过时间t到达缺陷，再经时间t反射回探头，总传播时间为2t。缺陷深度（声程）= c × 2t / 2 = c × t（c为声速）。仪器时基线已按声速校准，读取缺陷回波在时基线上的位置即可直接读出深度（对直探头）或斜探头需换算水平距离和深度。现代数字仪器可自动计算显示深度值。'
+                },
+                {
+                    text: '超声检测中，6dB法（半波高度法）用于什么？',
+                    options: [
+                        '用于计算缺陷的深度',
+                        '用于测量缺陷的长度（或直径）：探头移动使缺陷回波幅度下降6dB（降至最大值的一半）的两端点距离即为缺陷尺寸',
+                        '用于调节仪器的增益',
+                        '6dB法只用于相控阵检测'
+                    ],
+                    correct: 1,
+                    explanation: '6dB法（半波高度法）用于测量缺陷的延伸长度（对于大于声束截面的缺陷）：以缺陷回波最大幅度点为基准，向两侧移动探头，当回波幅度下降6dB（降至最大值的1/2）时，探头中心位置即为缺陷两端。两端点间距即为缺陷延伸长度。适用于大型缺陷（如夹层、脱粘面积）。对于小于声束的缺陷，则用当量法（与DAC曲线比较）评定。'
+                },
+                {
+                    text: '超声检测验收标准中，通常规定哪几条评定基准线？',
+                    options: [
+                        '只有一条合格/不合格线',
+                        '通常设三条线：评定线（超过此线开始记录）、定量线（超过此线需精确定量）、判废线（超过此线直接判废）',
+                        '四条线：发现线、记录线、评定线、判废线',
+                        '标准没有规定，由检测人员自行决定'
+                    ],
+                    correct: 1,
+                    explanation: '超声检测标准（如NB/T 47013承压设备标准）通常规定三条DAC基准线：①评定线（DAC-12dB或相对基准-12dB等）：反射波幅超过此线须记录和评定；②定量线（DAC-6dB等）：超过此线的缺陷须精确定量测量长度；③判废线（DAC+6dB等，即Ⅱ级缺陷基准线）：缺陷回波超过此线可直接判废。通过不同等级的DAC线将缺陷分类评级（Ⅰ~Ⅲ级或Ⅰ~Ⅳ级），对应不同的合格要求。'
+                },
+                {
+                    text: '在焊缝超声检测中，斜探头的折射角（或K值）选择的依据是什么？',
+                    options: [
+                        'K值越大越好，灵敏度越高',
+                        '根据工件厚度和焊缝结构选择：薄板用大角度（K2.5~K3）使声束能扫查焊缝全厚度；厚板用小角度（K1~K1.5）以保证声束覆盖和分辨率',
+                        'K值固定为K2，不需要选择',
+                        '只根据工件材质选择折射角'
+                    ],
+                    correct: 1,
+                    explanation: '斜探头折射角（K值=tan折射角）选择原则：①工件厚度：薄件（≤25mm）选大K值（K2.5、K3，角度约68°、72°），使声束以较大角度照射焊缝截面；厚件（>50mm）选小K值（K1、K1.5，角度约45°、56°），穿透能力强；②焊缝类型和坡口形式；③对横向缺陷还需用串列技术或平行于焊缝扫查。通常同一焊缝需用两个不同K值探头检查以确保全面覆盖。'
+                }
+            ]
+        }
+    ]
+};
+
+let currentModuleIndex = 0, currentQuestionIndex = 0, score = 0, answered = false;
+let moduleScores = [], allQuestions = [], selectedOption = -1;
+
+function initQuiz() {
+    allQuestions = [];
+    moduleScores = quizData.modules.map(m => ({ name: m.name, score: 0, total: m.questions.length * 10 }));
+    quizData.modules.forEach((mod, mi) => mod.questions.forEach(q => allQuestions.push({ ...q, moduleIndex: mi, moduleName: mod.name })));
+    document.getElementById('totalQ').textContent = allQuestions.length;
+    renderTabs(); renderQuestion();
+}
+function renderTabs() {
+    document.getElementById('moduleTabs').innerHTML = quizData.modules.map((m, i) =>
+        `<button class="tab-btn ${i === currentModuleIndex ? 'active' : ''}" onclick="jumpToModule(${i})">${m.name}</button>`).join('');
+}
+function jumpToModule(idx) {
+    currentQuestionIndex = quizData.modules.slice(0, idx).reduce((s, m) => s + m.questions.length, 0);
+    currentModuleIndex = idx; answered = false; renderTabs(); renderQuestion();
+}
+function renderQuestion() {
+    if (currentQuestionIndex >= allQuestions.length) { showResult(); return; }
+    const q = allQuestions[currentQuestionIndex];
+    currentModuleIndex = q.moduleIndex;
+    const cur = currentQuestionIndex + 1, tot = allQuestions.length;
+    document.getElementById('progressText').innerHTML = `第 ${cur} 题 / 共 <span id="totalQ">${tot}</span> 题`;
+    document.getElementById('progressFill').style.width = ((cur - 1) / tot * 100) + '%';
+    document.getElementById('qNumber').textContent = `第${cur}题`;
+    document.getElementById('moduleTitle').textContent = q.moduleName;
+    document.getElementById('questionText').textContent = q.text;
+    const labels = ['A','B','C','D'];
+    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, i) =>
+        `<div class="option" id="opt${i}" onclick="selectOption(${i})"><span class="option-label">${labels[i]}</span><span class="option-text">${opt}</span></div>`).join('');
+    document.getElementById('explanation').className = 'explanation';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').style.display = 'inline-block';
+    document.getElementById('nextBtn').disabled = true;
+    answered = false; renderTabs();
+}
+function selectOption(i) {
+    if (answered) return;
+    selectedOption = i;
+    document.querySelectorAll('.option').forEach((el, idx) => el.className = 'option' + (idx === i ? ' selected' : ''));
+}
+function submitAnswer() {
+    if (selectedOption === -1) { alert('请先选择一个答案！'); return; }
+    answered = true;
+    const q = allQuestions[currentQuestionIndex], correct = q.correct;
+    document.querySelectorAll('.option').forEach((el, idx) => {
+        el.onclick = null;
+        if (idx === correct) el.classList.add(selectedOption === correct ? 'correct' : 'show-correct');
+        if (idx === selectedOption && idx !== correct) el.classList.add('wrong');
+    });
+    const expEl = document.getElementById('explanation');
+    expEl.innerHTML = `<strong>解析：</strong>${q.explanation}`; expEl.classList.add('show');
+    if (selectedOption === correct) { score += 10; moduleScores[q.moduleIndex].score += 10; document.getElementById('scoreVal').textContent = score; }
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('nextBtn').disabled = false;
+    selectedOption = -1;
+}
+function nextQuestion() { currentQuestionIndex++; answered = false; renderQuestion(); }
+function showResult() {
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('moduleTabs').style.display = 'none';
+    document.getElementById('resultPanel').classList.add('show');
+    const total = allQuestions.length * 10, pct = Math.round(score / total * 100);
+    document.getElementById('finalScore').textContent = `${score} / ${total} 分`;
+    document.getElementById('resultMsg').textContent = pct >= 90 ? '优秀！你已掌握超声检测的核心知识！' : pct >= 70 ? '良好！还有一些知识点需要巩固。' : pct >= 60 ? '及格，建议复习相关知识后再测试。' : '需要加强学习，认真复习超声检测知识。';
+    document.getElementById('moduleScores').innerHTML = moduleScores.map(m =>
+        `<div style="display:flex;justify-content:space-between;padding:8px 15px;background:rgba(40,44,68,0.6);border-radius:8px;margin:5px 0;font-size:0.9rem;"><span style="color:#ccc;">${m.name}</span><span style="color:#ffd700;font-weight:bold;">${m.score} / ${m.total} 分</span></div>`).join('');
+}
+function retryQuiz() {
+    score = 0; currentModuleIndex = 0; currentQuestionIndex = 0; answered = false;
+    document.getElementById('scoreVal').textContent = 0;
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('moduleTabs').style.display = 'flex';
+    document.getElementById('resultPanel').classList.remove('show');
+    initQuiz();
+}
+initQuiz();
+</script>
+</body>
+</html>

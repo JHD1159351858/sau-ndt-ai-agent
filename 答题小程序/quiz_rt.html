@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>射线检测 - 知识答题</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: linear-gradient(135deg, #0c0e21 0%, #1e2238 100%); color: #e0e0e0; min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; padding: 25px; background: rgba(30,34,56,0.9); border-radius: 15px; border: 2px solid #ff6b6b; }
+        .back-btn { display: inline-block; color: #ff6b6b; text-decoration: none; font-size: 0.9rem; margin-bottom: 10px; padding: 5px 12px; border: 1px solid #ff6b6b; border-radius: 20px; transition: all 0.2s; }
+        .back-btn:hover { background: #ff6b6b; color: #0c0e21; }
+        h1 { font-size: 2rem; color: #ff6b6b; text-shadow: 0 0 15px rgba(255,107,107,0.4); margin: 10px 0 5px; }
+        .subtitle { color: #888; font-size: 0.9rem; }
+        .progress-bar { background: rgba(40,44,68,0.9); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #333; }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9rem; color: #aaa; }
+        .progress-track { background: #1e2238; border-radius: 10px; height: 10px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #ff6b6b, #ffd700); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+        .score-display { font-size: 1.1rem; font-weight: bold; color: #ffd700; }
+        .module-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; border: 1px solid #444; border-radius: 20px; background: rgba(40,44,68,0.7); color: #aaa; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .tab-btn.active { background: #ff6b6b; color: #fff; border-color: #ff6b6b; font-weight: bold; }
+        .question-card { background: rgba(30,34,56,0.9); border-radius: 15px; padding: 30px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .q-number { background: #ff6b6b; color: #fff; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
+        .q-type { color: #888; font-size: 0.85rem; }
+        .question-text { font-size: 1.05rem; color: #e0e0e0; line-height: 1.7; margin-bottom: 20px; font-weight: 500; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 13px 18px; border-radius: 10px; border: 1px solid #444; background: rgba(40,44,68,0.6); cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 10px; }
+        .option:hover { border-color: #ff6b6b; background: rgba(255,107,107,0.1); }
+        .option.selected { border-color: #ff6b6b; background: rgba(255,107,107,0.2); }
+        .option.correct { border-color: #51cf66; background: rgba(81,207,102,0.2); }
+        .option.wrong { border-color: #ff4444; background: rgba(255,68,68,0.2); }
+        .option.show-correct { border-color: #51cf66; background: rgba(81,207,102,0.15); }
+        .option-label { min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; background: rgba(255,255,255,0.1); flex-shrink: 0; margin-top: 1px; }
+        .option.correct .option-label, .option.show-correct .option-label { background: #51cf66; color: #0c0e21; }
+        .option.wrong .option-label { background: #ff4444; color: #fff; }
+        .option.selected:not(.correct):not(.wrong) .option-label { background: #ff6b6b; color: #fff; }
+        .option-text { flex: 1; line-height: 1.5; color: #ddd; font-size: 0.95rem; }
+        .explanation { margin-top: 15px; padding: 15px; background: rgba(255,215,0,0.08); border-left: 3px solid #ffd700; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #ccc; line-height: 1.6; display: none; }
+        .explanation.show { display: block; }
+        .explanation strong { color: #ffd700; }
+        .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn { padding: 10px 24px; border: none; border-radius: 25px; cursor: pointer; font-size: 0.95rem; font-weight: bold; transition: all 0.2s; }
+        .btn-submit { background: #ff6b6b; color: #fff; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,107,107,0.4); }
+        .btn-next { background: #ffd700; color: #0c0e21; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,215,0,0.4); }
+        .btn:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; box-shadow: none; }
+        .result-panel { background: rgba(30,34,56,0.95); border-radius: 15px; padding: 40px; text-align: center; border: 2px solid #51cf66; display: none; }
+        .result-panel.show { display: block; }
+        .result-score { font-size: 3.5rem; font-weight: bold; color: #ffd700; margin: 15px 0; }
+        .result-msg { font-size: 1.1rem; color: #ccc; margin-bottom: 25px; }
+        .btn-retry { background: #51cf66; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; }
+        .btn-retry:hover { transform: translateY(-2px); }
+        .btn-home { background: #ffd700; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn-home:hover { transform: translateY(-2px); }
+        .module-title { font-size: 1.2rem; color: #ff6b6b; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="index.html" class="back-btn">← 返回主页</a>
+        <h1>☢️ 射线检测</h1>
+        <p class="subtitle">Radiographic Testing (RT)</p>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-info">
+            <span id="progressText">第 1 题 / 共 <span id="totalQ">0</span> 题</span>
+            <span class="score-display">得分: <span id="scoreVal">0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="module-tabs" id="moduleTabs"></div>
+
+    <div id="quizArea">
+        <div class="question-card" id="questionCard">
+            <div class="question-header">
+                <span class="q-number" id="qNumber">第1题</span>
+                <span class="q-type" id="qType">单选题</span>
+            </div>
+            <div class="module-title" id="moduleTitle"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="explanation" id="explanation"></div>
+            <div class="btn-row">
+                <button class="btn btn-submit" id="submitBtn" onclick="submitAnswer()">确认答案</button>
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+        <h2>🎉 答题完成！</h2>
+        <div class="result-score" id="finalScore">0分</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div id="moduleScores" style="margin-bottom:25px;"></div>
+        <button class="btn-retry" onclick="retryQuiz()">重新答题</button>
+        <a href="index.html" class="btn-home">返回主页</a>
+    </div>
+</div>
+
+<script>
+const quizData = {
+    modules: [
+        {
+            id: 'principle',
+            name: '检测原理',
+            questions: [
+                {
+                    text: '射线检测（RT）的基本原理是什么？',
+                    options: [
+                        '利用超声波在工件中传播时的反射信号判断缺陷',
+                        '利用X射线或γ射线穿透工件时，缺陷处因吸收射线量不同而在胶片/探测器上形成不同黑度的影像',
+                        '利用磁粉在漏磁场处的聚集来显示缺陷',
+                        '利用涡流在工件中的分布变化来判断缺陷位置'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测原理：X射线或γ射线穿透工件时，缺陷（如气孔、夹渣、裂纹）处对射线的衰减比完整材料小（射线更容易穿过），到达底片/探测器的射线量更多，从而在底片上形成更黑的影像（即黑度更高的缺陷投影），通过观察底片上的影像差异来判断缺陷的存在和特征。'
+                },
+                {
+                    text: '射线检测中，影响底片黑度（影像对比度）的主要因素有哪些？',
+                    options: [
+                        '只与射线能量有关，与其他因素无关',
+                        '射线能量、工件厚度差（缺陷尺寸）、底片类型和冲洗条件',
+                        '只与胶片感光速度有关',
+                        '主要取决于检测人员的经验'
+                    ],
+                    correct: 1,
+                    explanation: '底片黑度（影像对比度）受多因素影响：①射线能量（能量越低，对比度越高）；②工件与缺陷的厚度差（差值越大，对比度越高）；③射线源（胶片法中）或探测器的类型和灵敏度；④散射线比率（散射线降低对比度）；⑤胶片的冲洗处理（显影时间、温度、药液浓度）。'
+                },
+                {
+                    text: 'X射线和γ射线的本质区别是什么？',
+                    options: [
+                        'X射线能量更高，穿透能力更强',
+                        '产生方式不同：X射线由电子轰击靶材产生，γ射线由放射性同位素核衰变产生；γ射线能量一般更高',
+                        'γ射线只能用于现场检测，X射线只能用于实验室',
+                        '两者本质相同，只是叫法不同'
+                    ],
+                    correct: 1,
+                    explanation: 'X射线和γ射线都是电磁辐射，本质相同，但产生方式不同：X射线由X射线管中高速电子轰击金属靶材产生，可通过调节管电压控制能量；γ射线由放射性同位素（如Se-75、Ir-192、Co-60）自然衰变产生，能量固定不可调。γ射线通常能量更高，穿透力更强，但X射线对比度通常更好。'
+                },
+                {
+                    text: '射线检测中，像质计（IQI/渗透计）的作用是？',
+                    options: [
+                        '用于测量工件的厚度',
+                        '放置在被检工件上，用于评估射线照相的灵敏度和影像质量是否达到要求',
+                        '用于控制射线机的电压和电流',
+                        '用于防止射线对人员的辐射危害'
+                    ],
+                    correct: 1,
+                    explanation: '像质计（Image Quality Indicator，IQI）是射线检测质量控制的关键工具。它放置在工件上（射线源侧），与工件同时拍片。通过观察底片上像质计的影像（如细丝是否可见），评估本次射线照相的灵敏度是否达到标准要求。常用类型：线型（钢丝型）和孔型（阶梯孔型）像质计。'
+                },
+                {
+                    text: '射线检测最适合检测哪类缺陷？',
+                    options: [
+                        '垂直于射线方向的平面型缺陷（如平行于射线束的裂纹）',
+                        '体积型缺陷（如气孔、夹渣）和平行于射线方向有一定开口度的裂纹',
+                        '工件表面微细裂纹',
+                        '工件近表面的点状缺陷'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测对体积型缺陷（气孔、夹渣、疏松等）最灵敏，因为这些缺陷在射线方向有较大的"厚度差"。对裂纹类平面型缺陷，只有当裂纹面平行于射线束方向（且有足够开口度）时才能检出；垂直于射线的裂纹几乎不产生影像差异，难以检测，这是RT的主要局限之一。'
+                }
+            ]
+        },
+        {
+            id: 'pros_cons',
+            name: '检测优缺点',
+            questions: [
+                {
+                    text: '射线检测最突出的优点是？',
+                    options: [
+                        '检测速度最快，成本最低',
+                        '可以获得永久性图像记录，直观显示缺陷的二维形状和位置，对内部体积型缺陷灵敏度高',
+                        '对任何方向的裂纹都有很高的灵敏度',
+                        '不需要任何防护措施'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测的主要优点：①能获得永久性底片记录，可存档和复查；②图像直观，可显示缺陷的二维形状、大小、位置；③对体积型缺陷（气孔、夹渣）灵敏度高；④适用于大多数材料（金属和非金属）；⑤可检测较厚工件的内部缺陷；⑥检测结果不受材料磁性、导电性限制。'
+                },
+                {
+                    text: '射线检测的主要缺点和局限性是？',
+                    options: [
+                        '只能检测铁磁性材料',
+                        '射线对人体有害（需要防护）、成本高、对面型缺陷（如垂直射线的裂纹）不灵敏，不能确定缺陷埋藏深度',
+                        '无法检测焊缝缺陷',
+                        '检测结果无法保存'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测的主要缺点：①射线对人体有辐射危害，需要严格防护和许可证管理；②设备成本高，检测费用贵；③对平面型缺陷（裂纹）灵敏度低，特别是当裂纹方向不平行于射线时；④只能提供二维投影，不能确定缺陷的深度位置；⑤厚截面检测能力受限（随厚度增加，灵敏度下降）；⑥检测周期较长。'
+                },
+                {
+                    text: '与超声检测相比，射线检测的优势是？',
+                    options: [
+                        '对任何方向裂纹都比超声检测更灵敏',
+                        '结果图像直观、永久存档，对体积型缺陷（气孔、夹渣）更可靠，无需耦合剂',
+                        '检测成本更低',
+                        '可以确定缺陷的精确深度'
+                    ],
+                    correct: 1,
+                    explanation: '与UT相比，RT的优势：①结果直观（底片图像），对体积型缺陷显示更可靠；②底片是永久性记录，可反复审查；③不需要超声耦合剂；④对工件内部结构（如焊根）检测更直观。但RT对裂纹灵敏度通常低于UT，不能确定深度，且有辐射危害。两者各有适用场景，常互补使用。'
+                },
+                {
+                    text: '射线检测中，散射线对底片质量的影响是？',
+                    options: [
+                        '散射线可以提高底片对比度，有利于检测',
+                        '散射线使底片整体黑度增加、对比度降低，影响影像清晰度和缺陷检出率',
+                        '散射线只影响底片边缘，不影响中心区域',
+                        '散射线对底片质量没有影响'
+                    ],
+                    correct: 1,
+                    explanation: '散射线（被工件或周围物体散射的二次射线）到达底片后，会使底片整体黑度增加，但不携带有效的缺陷信息，从而降低了底片的对比度（信噪比降低），使缺陷影像模糊，降低检测灵敏度。减少散射线的措施包括：铅箔遮蔽、使用准直器、铅板背遮蔽等。'
+                },
+                {
+                    text: '数字射线检测（DR）相比传统胶片射线检测（FR）的优点是？',
+                    options: [
+                        '传统胶片检测已完全被淘汰',
+                        'DR无需暗室冲洗、图像可数字化处理和存储、检测效率高、可降低辐射剂量',
+                        'DR灵敏度一定高于胶片法',
+                        'DR可以检测比胶片法更厚的工件'
+                    ],
+                    correct: 1,
+                    explanation: '数字射线检测（DR，包括CR/IP板法和DR平板探测器法）的优点：①无需暗室和化学冲洗，减少污染；②图像可数字化存储、传输、处理（对比度增强、测量等）；③检测周期短，效率高；④可以用更低的辐射剂量获得可接受的图像；⑤动态范围宽。目前两种方法并存，各有适用场合。'
+                }
+            ]
+        },
+        {
+            id: 'equipment',
+            name: '检测设备结构',
+            questions: [
+                {
+                    text: 'X射线机的主要组成部分包括哪些？',
+                    options: [
+                        '仅包含X射线管和电源',
+                        'X射线管（阴极灯丝、阳极靶材）、高压发生器、控制系统、冷却系统',
+                        '主要包含放射性同位素和铅罐',
+                        '由超声探头和信号处理器组成'
+                    ],
+                    correct: 1,
+                    explanation: 'X射线机主要组成：①X射线管：含阴极（钨丝灯丝，发射电子）和阳极（钨或钼靶材，电子轰击产生X射线），通常密封在真空玻璃管中；②高压发生器：提供数十至数百千伏的直流高压（加速电子）；③控制系统：控制管电压（kV）、管电流（mA）和曝光时间；④冷却系统：带走阳极产生的大量热量。'
+                },
+                {
+                    text: 'γ射线检测常用的放射性同位素有哪几种？各自适用的工件厚度范围？',
+                    options: [
+                        '只有Co-60一种，适用于所有厚度',
+                        'Se-75（适合5-40mm钢）、Ir-192（适合10-100mm钢）、Co-60（适合40-200mm以上钢），能量依次增大',
+                        '主要使用Ra-226，适合所有厚度',
+                        '任何放射性同位素都可以用于任何厚度'
+                    ],
+                    correct: 1,
+                    explanation: '常用γ射线源：①Se-75（能量~0.27MeV），适合薄板和小径管（钢材约5-40mm）；②Ir-192（能量~0.31-0.61MeV），最常用，适合中等厚度（钢材约10-100mm）；③Co-60（能量~1.17/1.33MeV），适合厚截面（钢材约40-200mm以上）。选择依据是工件厚度和所需穿透能力。'
+                },
+                {
+                    text: '射线检测中，使用铅增感屏的主要目的是？',
+                    options: [
+                        '增加射线强度，缩短曝光时间',
+                        '铅前屏过滤软散射线；铅后屏防止暗盒背面散射；荧光屏（前屏）将射线转换为可见光增感胶片',
+                        '保护检测人员不受辐射危害',
+                        '用于标记底片拍摄位置'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测中常用的增感屏类型：①铅增感屏：前铅屏过滤低能散射线，提高图像质量；后铅屏防止底片背面的散射线影响；铅屏与射线相互作用还可产生二次电子增感（物理增感）。②荧光增感屏（稀土屏等）：将X射线转换为可见光再曝光胶片，大幅缩短曝光时间（但分辨率较低）。胶片法通常与铅增感屏配合使用。'
+                },
+                {
+                    text: '射线检测用底片的黑度（光学密度）应控制在什么范围内？',
+                    options: [
+                        '越低越好，底片越亮越容易观察',
+                        '通常在2.0~4.0之间（不同标准略有差异），需用黑度计测量验证',
+                        '越高越好，黑度越深灵敏度越高',
+                        '没有要求，根据肉眼观察判断'
+                    ],
+                    correct: 1,
+                    explanation: '底片黑度（光学密度D）直接影响灵敏度和可观察性。黑度过低：底片太亮，对比度不足，细小缺陷不易分辨；黑度过高：底片太暗，观片灯亮度不足时无法观察。常用工业标准（如NB/T 47013、ISO 17636）要求有效评定区域黑度D≥2.0（AB级）或D≥2.3（B级），最大不超过4.0~4.5。'
+                },
+                {
+                    text: '射线检测暗盒的作用是？',
+                    options: [
+                        '只用于存放底片，没有特殊功能',
+                        '遮光保护胶片不感光，固定胶片和增感屏紧密接触，并可作为识别标记',
+                        '用于防止射线对操作人员的辐射',
+                        '自动控制曝光时间'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测暗盒（胶片盒/暗袋）的功能：①完全遮光，防止胶片在非拍片时感光（保护胶片）；②使胶片与增感屏紧密接触，防止产生影像模糊；③柔性暗袋可适应曲面形工件；④暗盒上通常标注编号等识别信息。暗盒外壳通常使用低吸收材料（如铝、纸板、薄橡胶）以减少对射线的吸收。'
+                }
+            ]
+        },
+        {
+            id: 'procedure',
+            name: '检测流程',
+            questions: [
+                {
+                    text: '射线检测的标准操作流程顺序是？',
+                    options: [
+                        '布置底片 → 安装射线源 → 曝光 → 冲洗 → 评片',
+                        '检测前准备（工艺文件/参数确认）→ 工件准备 → 射线源/暗盒布置 → 曝光 → 暗室处理 → 评片 → 记录报告',
+                        '评片 → 曝光 → 暗室处理 → 安全检查',
+                        '直接曝光 → 自动评片 → 出具报告'
+                    ],
+                    correct: 1,
+                    explanation: '射线检测标准流程：①检测前准备：审查工艺文件，确定技术参数（kV/mA、焦距、曝光时间、像质计选择）；②工件准备：清理表面，标注编号；③布置：安装射线源/探伤机，布置暗盒（含胶片、增感屏、像质计、铅字码）；④曝光：按参数进行射线照射；⑤暗室处理：显影、定影、水洗、干燥；⑥评片：在标准光源下读片评定；⑦记录报告。'
+                },
+                {
+                    text: '射线照相中，焦距（SFD，射线源到胶片距离）对底片质量的影响是？',
+                    options: [
+                        '焦距越小越好，可以缩短曝光时间且不影响质量',
+                        '焦距越大，几何不清晰度越小（影像越清晰），但曝光时间需成倍增加；需在清晰度和效率间权衡',
+                        '焦距对底片质量没有影响',
+                        '焦距只影响曝光时间，不影响影像清晰度'
+                    ],
+                    correct: 1,
+                    explanation: '几何不清晰度Ug = f×d/（SFD-d），其中f为焦点尺寸，d为工件到胶片距离，SFD为焦距。SFD越大，Ug越小，影像越清晰（几何失真越小）。但按平方反比定律，曝光量与SFD²成反比，SFD加倍则曝光时间需增加4倍。实际中按标准规定的最小焦距（或几何不清晰度限值）选取。'
+                },
+                {
+                    text: '射线检测评片时，评判缺陷的主要依据是什么？',
+                    options: [
+                        '只看底片的整体黑度',
+                        '底片上缺陷影像的形状、尺寸、分布和数量，对照相应产品验收标准（如JB/T 4730、NB/T 47013）进行等级评定',
+                        '只看像质计是否可见',
+                        '由计算机自动评定，人工不参与'
+                    ],
+                    correct: 1,
+                    explanation: '评片是射线检测的关键环节，评判依据：①底片质量是否合格（黑度、灵敏度、标记等）；②观察缺陷影像的类型（气孔、夹渣、裂纹、未熔合等）、形状、尺寸（长度、宽度、面积）；③缺陷的分布和数量；④按适用标准（如NB/T 47013承压设备标准、GB 3323焊缝标准）评定质量等级（Ⅰ~Ⅳ级），确定合格/不合格。'
+                },
+                {
+                    text: '射线检测中，射线防护的"三要素"是指什么？',
+                    options: [
+                        '铅衣、铅手套、铅眼镜',
+                        '时间防护（缩短受照时间）、距离防护（增大与放射源距离）、屏蔽防护（铅板、混凝土墙等）',
+                        '辐射仪、剂量计、个人防护服',
+                        '通风、防尘、防静电'
+                    ],
+                    correct: 1,
+                    explanation: '射线防护三要素（外照射防护基本原则）：①时间防护：减少人员在辐射场中停留的时间，受照剂量与时间成正比；②距离防护：增大与放射源的距离，辐射强度按距离平方反比降低；③屏蔽防护：在放射源与人员之间设置铅板、混凝土墙等屏蔽材料。现场检测时须划定安全区域，配备个人剂量计，严格执行操作规程。'
+                },
+                {
+                    text: '射线检测中，确定曝光时间的主要依据包括？',
+                    options: [
+                        '只需要考虑工件厚度',
+                        '射线能量（kV/γ射线源类型）、管电流或活度、焦距、工件材质和厚度、胶片类型和增感屏，通常借助曝光曲线（诺模图）确定',
+                        '只由检测人员经验决定',
+                        '曝光时间固定不变，不需要特别确定'
+                    ],
+                    correct: 1,
+                    explanation: '确定曝光参数的依据：①射线源类型和能量（kV或γ射线同位素）；②管电流（mA）或γ射线源活度（Ci/GBq）；③焦距（SFD）；④工件材质（等效钢厚度）和厚度；⑤胶片类型（感光速度）和增感屏类型。通常用制造商提供的曝光曲线（或诺模图）查取，并通过试验验证和修正，保证底片黑度在规定范围内。'
+                }
+            ]
+        }
+    ]
+};
+
+let currentModuleIndex = 0;
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+let moduleScores = [];
+let allQuestions = [];
+
+function initQuiz() {
+    allQuestions = [];
+    moduleScores = quizData.modules.map(m => ({ name: m.name, score: 0, total: m.questions.length * 10 }));
+    quizData.modules.forEach((mod, mi) => {
+        mod.questions.forEach((q, qi) => {
+            allQuestions.push({ ...q, moduleIndex: mi, moduleName: mod.name });
+        });
+    });
+    document.getElementById('totalQ').textContent = allQuestions.length;
+    renderTabs();
+    renderQuestion();
+}
+
+function renderTabs() {
+    const tabs = document.getElementById('moduleTabs');
+    tabs.innerHTML = quizData.modules.map((m, i) => `
+        <button class="tab-btn ${i === currentModuleIndex ? 'active' : ''}" onclick="jumpToModule(${i})">${m.name}</button>
+    `).join('');
+}
+
+function jumpToModule(moduleIdx) {
+    const startQ = quizData.modules.slice(0, moduleIdx).reduce((sum, m) => sum + m.questions.length, 0);
+    currentModuleIndex = moduleIdx;
+    currentQuestionIndex = startQ;
+    answered = false;
+    renderTabs();
+    renderQuestion();
+}
+
+function renderQuestion() {
+    if (currentQuestionIndex >= allQuestions.length) { showResult(); return; }
+    const q = allQuestions[currentQuestionIndex];
+    currentModuleIndex = q.moduleIndex;
+    const total = allQuestions.length;
+    const current = currentQuestionIndex + 1;
+    document.getElementById('progressText').innerHTML = `第 ${current} 题 / 共 <span id="totalQ">${total}</span> 题`;
+    document.getElementById('progressFill').style.width = ((current - 1) / total * 100) + '%';
+    document.getElementById('qNumber').textContent = `第${current}题`;
+    document.getElementById('qType').textContent = '单选题';
+    document.getElementById('moduleTitle').textContent = q.moduleName;
+    document.getElementById('questionText').textContent = q.text;
+    const labels = ['A', 'B', 'C', 'D'];
+    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, i) => `
+        <div class="option" id="opt${i}" onclick="selectOption(${i})">
+            <span class="option-label">${labels[i]}</span>
+            <span class="option-text">${opt}</span>
+        </div>
+    `).join('');
+    document.getElementById('explanation').className = 'explanation';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').style.display = 'inline-block';
+    document.getElementById('nextBtn').disabled = true;
+    answered = false;
+    renderTabs();
+}
+
+let selectedOption = -1;
+function selectOption(i) {
+    if (answered) return;
+    selectedOption = i;
+    document.querySelectorAll('.option').forEach((el, idx) => {
+        el.className = 'option' + (idx === i ? ' selected' : '');
+    });
+}
+
+function submitAnswer() {
+    if (selectedOption === -1) { alert('请先选择一个答案！'); return; }
+    answered = true;
+    const q = allQuestions[currentQuestionIndex];
+    const correct = q.correct;
+    document.querySelectorAll('.option').forEach((el, idx) => {
+        el.onclick = null;
+        if (idx === correct) el.classList.add(selectedOption === correct ? 'correct' : 'show-correct');
+        if (idx === selectedOption && idx !== correct) el.classList.add('wrong');
+    });
+    const expEl = document.getElementById('explanation');
+    expEl.innerHTML = `<strong>解析：</strong>${q.explanation}`;
+    expEl.classList.add('show');
+    if (selectedOption === correct) {
+        score += 10;
+        moduleScores[q.moduleIndex].score += 10;
+        document.getElementById('scoreVal').textContent = score;
+    }
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('nextBtn').disabled = false;
+    selectedOption = -1;
+}
+
+function nextQuestion() { currentQuestionIndex++; answered = false; renderQuestion(); }
+
+function showResult() {
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('moduleTabs').style.display = 'none';
+    const panel = document.getElementById('resultPanel');
+    panel.classList.add('show');
+    const total = allQuestions.length * 10;
+    const pct = Math.round(score / total * 100);
+    document.getElementById('finalScore').textContent = `${score} / ${total} 分`;
+    let msg = pct >= 90 ? '优秀！你已掌握射线检测的核心知识！' : pct >= 70 ? '良好！还有一些知识点需要巩固。' : pct >= 60 ? '及格，建议复习相关知识后再测试。' : '需要加强学习，认真复习射线检测知识。';
+    document.getElementById('resultMsg').textContent = msg;
+    document.getElementById('moduleScores').innerHTML = moduleScores.map(m => `
+        <div style="display:flex;justify-content:space-between;padding:8px 15px;background:rgba(40,44,68,0.6);border-radius:8px;margin:5px 0;font-size:0.9rem;">
+            <span style="color:#ccc;">${m.name}</span>
+            <span style="color:#ffd700;font-weight:bold;">${m.score} / ${m.total} 分</span>
+        </div>
+    `).join('');
+}
+
+function retryQuiz() {
+    score = 0; currentModuleIndex = 0; currentQuestionIndex = 0; answered = false;
+    document.getElementById('scoreVal').textContent = 0;
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('moduleTabs').style.display = 'flex';
+    document.getElementById('resultPanel').classList.remove('show');
+    initQuiz();
+}
+
+initQuiz();
+</script>
+</body>
+</html>

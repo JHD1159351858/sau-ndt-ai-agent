@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无损检测知识答题小程序</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0c0e21 0%, #1e2238 100%);
+            color: #ffd700;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(30, 34, 56, 0.85);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid #444;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ffd700;
+        }
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        h1 {
+            font-size: 2.2rem;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 1rem;
+            color: #aaa;
+            letter-spacing: 2px;
+        }
+        .methods-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        @media (max-width: 750px) {
+            .methods-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 500px) {
+            .methods-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .method-card {
+            background: rgba(40, 44, 68, 0.9);
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #444;
+            text-decoration: none;
+            display: block;
+        }
+        .method-card:hover {
+            transform: translateY(-8px);
+            border-color: #ffd700;
+            box-shadow: 0 15px 30px rgba(255, 215, 0, 0.2);
+            background: rgba(60, 64, 98, 0.95);
+        }
+        .method-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .method-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 8px;
+        }
+        .method-en {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+        .method-desc {
+            font-size: 0.9rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+        .method-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .topic-tag {
+            background: rgba(255, 215, 0, 0.15);
+            color: #ffd700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        .card-mt { border-color: #4a9eff; }
+        .card-mt:hover { border-color: #4a9eff; box-shadow: 0 15px 30px rgba(74, 158, 255, 0.2); }
+        .card-rt { border-color: #ff6b6b; }
+        .card-rt:hover { border-color: #ff6b6b; box-shadow: 0 15px 30px rgba(255, 107, 107, 0.2); }
+        .card-ut { border-color: #51cf66; }
+        .card-ut:hover { border-color: #51cf66; box-shadow: 0 15px 30px rgba(81, 207, 102, 0.2); }
+        .card-et { border-color: #ff9f43; }
+        .card-et:hover { border-color: #ff9f43; box-shadow: 0 15px 30px rgba(255, 159, 67, 0.2); }
+        /* 分区标签 */
+        .section-label { font-size: 0.85rem; color: #888; letter-spacing: 2px; text-align: center; margin-bottom: 20px; padding: 8px 0; border-top: 1px solid #333; border-bottom: 1px solid #333; }
+        .card-defect { border-color: #cc5de8; }
+        .card-defect:hover { border-color: #cc5de8; box-shadow: 0 15px 30px rgba(204, 93, 232, 0.2); }
+        .game-badge { display: inline-block; background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.3); border-radius: 12px; font-size: 0.75rem; padding: 2px 10px; margin-bottom: 12px; }
+        .info-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            background: rgba(40, 44, 68, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+        .info-item {
+            text-align: center;
+        }
+        .info-num {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .info-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🔬</div>
+            <h1>无损检测知识答题</h1>
+            <p class="subtitle">Non-Destructive Testing Quiz</p>
+        </header>
+
+        <div class="methods-grid">
+            <a href="game_defect2.html" class="method-card card-defect">
+                <span class="game-badge">拖拽分类游戏</span>
+                <span class="method-icon">🔍</span>
+                <div class="method-title">缺陷分类识别</div>
+                <div class="method-en">Defect Classification Game</div>
+                <div class="method-desc">将随机出现的焊接缺陷照片拖拽到正确的类别，完成26张图片的全部分类！</div>
+                <div class="method-topics">
+                    <span class="topic-tag">夹渣</span>
+                    <span class="topic-tag">未焊透</span>
+                    <span class="topic-tag">未熔合</span>
+                    <span class="topic-tag">气孔</span>
+                    <span class="topic-tag">烧穿</span>
+                    <span class="topic-tag">裂纹</span>
+                </div>
+            </a>
+
+            <a href="quiz_mt.html" class="method-card card-mt">
+                <span class="method-icon">🧲</span>
+                <div class="method-title">磁粉检测</div>
+                <div class="method-en">Magnetic Particle Testing (MT)</div>
+                <div class="method-desc">利用铁磁性材料磁化后漏磁场吸附磁粉，显示表面及近表面缺陷</div>
+                <div class="method-topics">
+                    <span class="topic-tag">检测原理</span>
+                    <span class="topic-tag">优缺点</span>
+                    <span class="topic-tag">设备结构</span>
+                    <span class="topic-tag">检测流程</span>
+                </div>
+            </a>
+
+            <a href="quiz_rt.html" class="method-card card-rt">
+                <span class="method-icon">☢️</span>
+                <div class="method-title">射线检测</div>
+                <div class="method-en">Radiographic Testing (RT)</div>
+                <div class="method-desc">利用X射线或γ射线穿透工件，通过底片或探测器记录内部缺陷图像</div>
+                <div class="method-topics">
+                    <span class="topic-tag">检测原理</span>
+                    <span class="topic-tag">优缺点</span>
+                    <span class="topic-tag">设备结构</span>
+                    <span class="topic-tag">检测流程</span>
+                </div>
+            </a>
+
+            <a href="quiz_ut.html" class="method-card card-ut">
+                <span class="method-icon">🔊</span>
+                <div class="method-title">超声检测</div>
+                <div class="method-en">Ultrasonic Testing (UT)</div>
+                <div class="method-desc">利用超声波在材料中传播时遇到缺陷产生反射，通过回波信号判断缺陷</div>
+                <div class="method-topics">
+                    <span class="topic-tag">检测原理</span>
+                    <span class="topic-tag">优缺点</span>
+                    <span class="topic-tag">设备结构</span>
+                    <span class="topic-tag">检测流程</span>
+                </div>
+            </a>
+
+            <a href="quiz_et.html" class="method-card card-et">
+                <span class="method-icon">⚡</span>
+                <div class="method-title">涡流检测</div>
+                <div class="method-en">Eddy Current Testing (ET)</div>
+                <div class="method-desc">利用交变磁场在导电材料中感应涡流，通过涡流变化检测表面及近表面缺陷</div>
+                <div class="method-topics">
+                    <span class="topic-tag">检测原理</span>
+                    <span class="topic-tag">优缺点</span>
+                    <span class="topic-tag">设备结构</span>
+                    <span class="topic-tag">检测流程</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="info-bar">
+            <div class="info-item">
+                <div class="info-num">4</div>
+                <div class="info-label">检测方法</div>
+            </div>
+            <div class="info-item">
+                <div class="info-num">16</div>
+                <div class="info-label">知识模块</div>
+            </div>
+            <div class="info-item">
+                <div class="info-num">160+</div>
+                <div class="info-label">练习题目</div>
+            </div>
+            <div class="info-item">
+                <div class="info-num">2</div>
+                <div class="info-label">互动游戏</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>磁粉检测 - 知识答题</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: linear-gradient(135deg, #0c0e21 0%, #1e2238 100%); color: #e0e0e0; min-height: 100vh; padding: 20px; }
+        .container { max-width: 960px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; padding: 25px; background: rgba(30,34,56,0.9); border-radius: 15px; border: 2px solid #4a9eff; }
+        .back-btn { display: inline-block; color: #4a9eff; text-decoration: none; font-size: 0.9rem; margin-bottom: 10px; padding: 5px 12px; border: 1px solid #4a9eff; border-radius: 20px; transition: all 0.2s; }
+        .back-btn:hover { background: #4a9eff; color: #0c0e21; }
+        h1 { font-size: 2rem; color: #4a9eff; text-shadow: 0 0 15px rgba(74,158,255,0.4); margin: 10px 0 5px; }
+        .subtitle { color: #888; font-size: 0.9rem; }
+        .progress-bar { background: rgba(40,44,68,0.9); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #333; }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9rem; color: #aaa; }
+        .progress-track { background: #1e2238; border-radius: 10px; height: 10px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #4a9eff, #ffd700); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+        .score-display { font-size: 1.1rem; font-weight: bold; color: #ffd700; }
+        .module-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; border: 1px solid #444; border-radius: 20px; background: rgba(40,44,68,0.7); color: #aaa; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .tab-btn.active { background: #4a9eff; color: #0c0e21; border-color: #4a9eff; font-weight: bold; }
+
+        /* ── 问答题样式 ── */
+        .question-card { background: rgba(30,34,56,0.9); border-radius: 15px; padding: 30px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .q-number { background: #4a9eff; color: #0c0e21; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
+        .q-type { color: #888; font-size: 0.85rem; }
+        .question-text { font-size: 1.05rem; color: #e0e0e0; line-height: 1.7; margin-bottom: 20px; font-weight: 500; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 13px 18px; border-radius: 10px; border: 1px solid #444; background: rgba(40,44,68,0.6); cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 10px; }
+        .option:hover { border-color: #4a9eff; background: rgba(74,158,255,0.1); }
+        .option.selected { border-color: #4a9eff; background: rgba(74,158,255,0.2); }
+        .option.correct { border-color: #51cf66; background: rgba(81,207,102,0.2); }
+        .option.wrong { border-color: #ff6b6b; background: rgba(255,107,107,0.2); }
+        .option.show-correct { border-color: #51cf66; background: rgba(81,207,102,0.15); }
+        .option-label { min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; background: rgba(255,255,255,0.1); flex-shrink: 0; margin-top: 1px; }
+        .option.correct .option-label, .option.show-correct .option-label { background: #51cf66; color: #0c0e21; }
+        .option.wrong .option-label { background: #ff6b6b; color: #0c0e21; }
+        .option.selected:not(.correct):not(.wrong) .option-label { background: #4a9eff; color: #0c0e21; }
+        .option-text { flex: 1; line-height: 1.5; color: #ddd; font-size: 0.95rem; }
+        .explanation { margin-top: 15px; padding: 15px; background: rgba(255,215,0,0.08); border-left: 3px solid #ffd700; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #ccc; line-height: 1.6; display: none; }
+        .explanation.show { display: block; }
+        .explanation strong { color: #ffd700; }
+        .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn { padding: 10px 24px; border: none; border-radius: 25px; cursor: pointer; font-size: 0.95rem; font-weight: bold; transition: all 0.2s; }
+        .btn-submit { background: #4a9eff; color: #0c0e21; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(74,158,255,0.4); }
+        .btn-next { background: #ffd700; color: #0c0e21; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,215,0,0.4); }
+        .btn:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; box-shadow: none; }
+        .module-title { font-size: 1.2rem; color: #4a9eff; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; }
+
+        /* ── 排序游戏样式 ── */
+        #sortingGame { display: none; }
+        .sort-card-wrap { background: rgba(30,34,56,0.9); border-radius: 15px; padding: 30px; border: 1px solid #333; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .sort-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .sort-title { font-size: 1.2rem; color: #4a9eff; font-weight: bold; }
+        .sort-attempts { font-size: 0.9rem; color: #aaa; }
+        .sort-desc { font-size: 0.9rem; color: #aaa; margin-bottom: 20px; line-height: 1.5; }
+        /* 待排区（可拖动乱序图片） */
+        .sort-source { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; padding: 15px; background: rgba(20,24,40,0.6); border-radius: 10px; border: 1px dashed #444; min-height: 160px; }
+        /* 目标槽位 */
+        .sort-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .sort-slot {
+            border: 2px dashed #444; border-radius: 10px; min-height: 140px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: all 0.2s; position: relative; background: rgba(20,24,40,0.4);
+            cursor: pointer;
+        }
+        .sort-slot.drag-over { border-color: #4a9eff; background: rgba(74,158,255,0.1); }
+        .sort-slot.slot-correct { border-color: #51cf66; background: rgba(81,207,102,0.1); }
+        .sort-slot.slot-wrong { border-color: #ff4444; background: rgba(255,68,68,0.1); animation: slotShake 0.4s; }
+        @keyframes slotShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+        .slot-num { font-size: 1.5rem; font-weight: bold; color: #555; margin-bottom: 5px; }
+        .slot-label { font-size: 0.75rem; color: #666; text-align: center; padding: 0 5px; }
+        .sort-card {
+            border-radius: 8px; overflow: hidden; cursor: grab; border: 2px solid #555;
+            transition: transform 0.2s, box-shadow 0.2s; user-select: none; background: #1a1e35;
+        }
+        .sort-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(74,158,255,0.3); border-color: #4a9eff; }
+        .sort-card.dragging { opacity: 0.35; transform: scale(0.93); cursor: grabbing; }
+        .sort-card.placed { border-color: #51cf66; cursor: pointer; }
+        .sort-card img { width: 100%; height: 110px; object-fit: cover; display: block; }
+        .sort-card .sc-label { font-size: 0.7rem; color: #888; text-align: center; padding: 3px; background: rgba(10,12,25,0.8); }
+        /* 检查按钮 */
+        .sort-actions { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .btn-check { background: #4a9eff; color: #0c0e21; }
+        .btn-check:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(74,158,255,0.4); }
+        .btn-shuffle { background: rgba(255,255,255,0.1); color: #aaa; border: 1px solid #444; }
+        .btn-shuffle:hover { background: rgba(255,255,255,0.15); }
+        .btn-sort-next { background: #ffd700; color: #0c0e21; display: none; }
+        .btn-sort-next:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,215,0,0.4); }
+        .sort-feedback { margin-top: 15px; padding: 12px 18px; border-radius: 10px; font-size: 0.95rem; text-align: center; display: none; }
+        .sort-feedback.show { display: block; }
+        .sort-feedback.correct { background: rgba(81,207,102,0.15); border: 1px solid #51cf66; color: #51cf66; }
+        .sort-feedback.wrong { background: rgba(255,107,107,0.12); border: 1px solid #ff6b6b; color: #ff9999; }
+
+        /* ── 结果面板 ── */
+        .result-panel { background: rgba(30,34,56,0.95); border-radius: 15px; padding: 40px; text-align: center; border: 2px solid #51cf66; display: none; }
+        .result-panel.show { display: block; }
+        .result-score { font-size: 3.5rem; font-weight: bold; color: #ffd700; margin: 15px 0; }
+        .result-msg { font-size: 1.1rem; color: #ccc; margin-bottom: 25px; }
+        .btn-retry { background: #51cf66; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; }
+        .btn-retry:hover { transform: translateY(-2px); }
+        .btn-home { background: #ffd700; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn-home:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="index.html" class="back-btn">← 返回主页</a>
+        <h1>🧲 磁粉检测</h1>
+        <p class="subtitle">Magnetic Particle Testing (MT)</p>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-info">
+            <span id="progressText">第 1 题 / 共 <span id="totalQ">0</span> 题</span>
+            <span class="score-display">得分: <span id="scoreVal">0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="module-tabs" id="moduleTabs"></div>
+
+    <!-- 问答题区域 -->
+    <div id="quizArea">
+        <div class="question-card">
+            <div class="question-header">
+                <span class="q-number" id="qNumber">第1题</span>
+                <span class="q-type" id="qType">单选题</span>
+            </div>
+            <div class="module-title" id="moduleTitle"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="explanation" id="explanation"></div>
+            <div class="btn-row">
+                <button class="btn btn-submit" id="submitBtn" onclick="submitAnswer()">确认答案</button>
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 排序游戏区域（检测流程） -->
+    <div id="sortingGame">
+        <div class="sort-card-wrap">
+            <div class="sort-header">
+                <span class="sort-title">📋 检测流程</span>
+                <span class="sort-attempts" id="sortAttempts">尝试次数: 0</span>
+            </div>
+            <p class="sort-desc">
+                下方是 <strong style="color:#4a9eff">8张磁粉检测步骤图片</strong>，顺序已被打乱。<br>
+                请将上方乱序图片<strong style="color:#ffd700">拖入</strong>下方对应的步骤编号槽位，完成正确排序！
+            </p>
+
+            <!-- 乱序图片区 -->
+            <div class="sort-source" id="sortSource"></div>
+
+            <!-- 步骤槽位区 -->
+            <div class="sort-slots" id="sortSlots"></div>
+
+            <div class="sort-feedback" id="sortFeedback"></div>
+
+            <div class="sort-actions">
+                <button class="btn btn-shuffle" onclick="reshuffleSortGame()">🔀 重新打乱</button>
+                <button class="btn btn-check" id="checkBtn" onclick="checkSortOrder()">✅ 检查排序</button>
+                <button class="btn btn-sort-next" id="sortNextBtn" onclick="finishSort()">完成排序，查看结果 →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果面板 -->
+    <div class="result-panel" id="resultPanel">
+        <h2>🎉 全部完成！</h2>
+        <div class="result-score" id="finalScore">0分</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div id="moduleScores" style="margin-bottom:25px;"></div>
+        <button class="btn-retry" onclick="retryQuiz()">重新答题</button>
+        <a href="index.html" class="btn-home">返回主页</a>
+    </div>
+</div>
+
+<script>
+// ====================================================
+// 一、知识问答题数据（3个模块，每模块5题）
+// ====================================================
+const quizData = {
+    modules: [
+        {
+            id: 'principle', name: '检测原理',
+            questions: [
+                { text: '磁粉检测的基本原理是什么？', options: ['利用超声波在材料中的传播反射来检测缺陷','利用铁磁性材料磁化后，缺陷处产生漏磁场吸附磁粉，从而显示缺陷','利用X射线穿透工件，通过底片显示内部缺陷','利用涡流在导体中的分布变化来检测缺陷'], correct: 1, explanation: '磁粉检测（MT）的原理：铁磁性材料被磁化后，若存在表面或近表面缺陷，磁场会在缺陷处发生畸变，产生漏磁场。漏磁场能吸引施加的磁粉，形成磁痕，从而显示缺陷的位置和形状。' },
+                { text: '磁粉检测中，缺陷处形成的漏磁场主要是因为？', options: ['缺陷处温度升高导致磁场增强','缺陷（如裂纹、气孔）导磁率远低于铁磁材料，磁力线被迫绕行或逸出材料表面','缺陷处电阻增大，产生更强的感应电流','缺陷处发生共振，放大了磁场信号'], correct: 1, explanation: '缺陷（裂纹、气孔等）的导磁率远低于铁磁性金属材料。当磁力线遇到低导磁率的缺陷时，部分磁力线被迫绕过缺陷或逸出材料表面，形成漏磁场，漏磁场再吸引磁粉聚集显示缺陷。' },
+                { text: '磁粉检测最适合检测哪类工件的缺陷？', options: ['奥氏体不锈钢工件的内部缺陷','铝合金工件的表面裂纹','铁磁性材料（碳钢、低合金钢等）的表面及近表面缺陷','任何导电材料的深层缺陷'], correct: 2, explanation: '磁粉检测只适用于铁磁性材料（如碳钢、低合金钢、马氏体不锈钢等），对非磁性材料（奥氏体不锈钢、铝合金等）无效。主要用于检测表面及近表面（通常≤3mm）缺陷。' },
+                { text: '磁粉检测中，磁痕的方向与缺陷方向的关系是？', options: ['磁痕方向与缺陷方向平行','磁痕方向与磁场方向平行','磁痕沿缺陷轮廓显示，其长度方向与缺陷延伸方向一致','磁痕总是圆形，不反映缺陷方向'], correct: 2, explanation: '磁粉聚集于漏磁场处，形成的磁痕沿缺陷轮廓分布。磁痕的长度方向与缺陷的延伸方向（如裂纹走向）一致。当磁场方向与缺陷方向垂直时，检测灵敏度最高；当磁场与缺陷平行时，缺陷几乎不产生漏磁，无法检出。' },
+                { text: '下列哪种情况下，磁粉检测的灵敏度最高？', options: ['磁化方向与缺陷延伸方向平行','磁化方向与缺陷延伸方向垂直（成90°角）','磁化方向与工件表面平行','磁化强度越小越好'], correct: 1, explanation: '��外加磁场方向与缺陷走向垂直（90°）时，磁力线受缺陷阻断最大，漏磁场最强，吸附磁粉最多，检测灵敏度最高。当磁场与缺陷平行时，磁力线不受缺陷阻断，几乎无漏磁，缺陷不显示。' }
+            ]
+        },
+        {
+            id: 'pros_cons', name: '检测优缺点',
+            questions: [
+                { text: '关于磁粉检测的优点，下列说法正确的是？', options: ['可检测任何材料的深层缺陷','检测速度快、成本低、操作简便，对细微裂纹灵敏度高','不需要任何预处理即可进行检测','可检测工件内部5cm以上的缺陷'], correct: 1, explanation: '磁粉检测的主要优点：①检测速度快，操作简便；②成本低，设备简单；③对表面及近表面细微裂纹（特别是线性缺陷）灵敏度很高；④可显示缺陷的形状、位置和大小的直观磁痕。' },
+                { text: '磁粉检测最主要的局限性是什么？', options: ['检测设备太笨重，不能现场使用','只能检测铁磁性材料，且主要局限于表面及近表面（≤3mm）缺陷','检测精度不如超声检测','无法在工件上留下永久性记录'], correct: 1, explanation: '磁粉检测的主要局限：①只适用于铁磁性材料，不能检测奥氏体不锈钢、铝合金、铜合金等非磁性材料；②仅能检测表面及近表面（一般≤3mm）缺陷，不能发现深层内部缺陷；③检测后通常需要退磁处理。' },
+                { text: '磁粉检测中，为什么检测后有时需要进行退磁处理？', options: ['为了去除工件表面的磁粉','为了防止剩磁影响工件后续使用，如干扰仪器仪表、影响机械加工精度','退磁可以消除工件中存在的缺陷','退磁是为了提高下次检测的灵敏度'], correct: 1, explanation: '检测后工件会带有剩余磁性（剩磁），剩磁可能：①干扰电子设备和仪器仪表；②影响机械加工精度（切削时铁屑被吸附）；③影响工件的使用性能。因此对于有后续加工或特殊使用要求的工件，必须进行退磁。' },
+                { text: '与渗透检测相比，磁粉检测的独特优势是？', options: ['可以检测非金属材料','不需要清洁工件表面','可以检测近表面（皮下）缺陷，而渗透检测只能发现开口表面缺陷','检测速度更慢但精度更高'], correct: 2, explanation: '渗透检测只能检测开口于工件表面的缺陷（液体需能渗入缺陷中）。磁粉检测则可以检测表面及近表面缺陷，包括埋藏在表面以下的不开口缺陷（如近表面夹杂、皮下裂纹等），这是磁粉检测相较于渗透检测的独特优势。' },
+                { text: '荧光磁粉检测相比普通磁粉检测的优点是？', options: ['荧光磁粉可以检测非铁磁性材料','在紫外线（黑光灯）照射下荧光磁痕对比度更高，灵敏度更高，特别适合检测细小缺陷','荧光磁粉不需要磁化就能使用','荧光磁粉可以检测更深的内部缺陷'], correct: 1, explanation: '荧光磁粉在紫外线（波长约365nm的黑光灯）照射下会发出黄绿色荧光，与暗背景形成强烈对比，磁痕显示更清晰。其灵敏度比普通（非荧光）磁粉更高，特别适合检测细微裂纹和复杂形状工件。但需要在暗室或暗环境中使用。' }
+            ]
+        },
+        {
+            id: 'equipment', name: '检测设备结构',
+            questions: [
+                { text: '磁粉检测设备中，磁轭（Yoke）的主要作用是？', options: ['产生直流电流对工件进行通电磁化','通过电磁铁两极与工件接触，在两磁极间的工件区域形成纵向磁场','存储和喷洒磁悬液','测量工件的磁场强度'], correct: 1, explanation: '磁轭（交流或直流电磁铁）是便携式磁粉检测中最常用的磁化工具。它通过两个磁极与工件表面接触，在两极之间的工件区域形成纵向（或称闭合）磁场，磁力线在工件内从一极流向另一极，适合检测垂直于两极连线方向的缺陷。' },
+                { text: '磁粉检测固定式设备（卧式磁粉检测机）通常包括哪些主要部件？', options: ['仅包含磁化线圈和电源','磁化装置（头尾架、线圈）、磁悬液系统（泵、槽、喷嘴）、照明装置、退磁装置','只有X射线管和探测器','主要包括换能器和示波器'], correct: 1, explanation: '固定式磁粉检测机（湿法）的主要组成：①磁化装置：包括头架、尾架（通电磁化工件两端）和线圈（产生纵向磁场）；②磁悬液循环系统：水槽/油槽、泵、管道、喷嘴；③照明装置（白光或紫外线灯）；④退磁装置（交流退磁线圈）；⑤控制台（电流调节等）。' },
+                { text: '磁粉检测中使用的"中心导体法"适合检测什么类型的工件？', options: ['实心圆柱形工件的表面缺陷','管形、环形、空心工件的内表面和外表面缺陷（周向缺陷）','大型平板类工件','焊缝的横向裂纹'], correct: 1, explanation: '中心导体法：将导体棒（铜棒）穿过空心工件（如管子、环形件）内孔，导体通电后在工件内产生周向磁场，使工件在周向方向磁化。这种方法特别适合检测管形、环形工件的内表面和外表面上与轴线平行方向的缺陷（纵向缺陷）。' },
+                { text: '荧光磁粉检测中，黑光灯（紫外线灯）的波长要求是？', options: ['可见光波段（400-700nm）','紫外线A波段（UV-A），波长约320-400nm，峰值约365nm','红外线波段（>700nm）','X射线波段（0.01-10nm）'], correct: 1, explanation: '荧光磁粉检测使用的黑光灯发射近紫外线A波段（UV-A），波长约320-400nm，峰值约365nm。这个波长范围能有效激发荧光磁粉发出黄绿色荧光（峰值约520nm），而不会对人眼造成严重伤害，但仍需佩戴防护眼镜。' },
+                { text: '磁粉检测中，通量计（高斯计）的用途是？', options: ['测量工件中缺陷的深度','测量工件表面的磁场强度，验证磁化是否达到要求','控制磁悬液的浓度','测量工件的硬度'], correct: 1, explanation: '高斯计（磁场强度计/磁通量计）用于测量工件表面的切向磁场强度，验证磁化是否达到检测标准要求的磁化水平（通常要求工件表面切向磁场强度在2400~4800A/m范围内，或使用磁场指示器验证）。这是保证磁粉检测质量的重要控制手段。' }
+            ]
+        }
+    ]
+};
+
+// ====================================================
+// 二、排序游戏数据（8步骤）
+// ====================================================
+const SORT_IMG_PATH = '缺陷照片/磁粉检测步骤/磁粉检测顺序/';
+const SORT_STEPS = [
+    { num: 1, file: '磁粉检测1.jpg', label: '预处理' },
+    { num: 2, file: '磁粉检测2.jpg', label: '工件测试记录' },
+    { num: 3, file: '磁粉检测3.jpg', label: '光照度检查' },
+    { num: 4, file: '磁粉检测4.jpg', label: '提升力测试' },
+    { num: 5, file: '磁粉检测5.jpg', label: '磁化' },
+    { num: 6, file: '磁粉检测6.jpg', label: '喷磁悬液' },
+    { num: 7, file: '磁粉检测7.jpg', label: '观察缺陷并记录' },
+    { num: 8, file: '磁粉检测8.jpg', label: '清洁工件' }
+];
+
+// ====================================================
+// 三、问答题状态
+// ====================================================
+let currentModuleIndex = 0, currentQuestionIndex = 0;
+let quizScore = 0, answered = false, selectedOption = -1;
+let moduleScores = [], allQuestions = [];
+// 排序游戏得分（50分满分）
+let sortScore = 0, sortAttempts = 0, sortCompleted = false;
+
+// ====================================================
+// 四、排序游戏状态
+// ====================================================
+// slots[0..7] 存放每个槽位当前放置的步骤编号（0 = 空）
+let slotContents = new Array(8).fill(0);
+// shuffledCards: 乱序后的步骤编号数组（1-8）
+let shuffledCards = [];
+// dragSrc: { from: 'source'|'slot', index: number }
+let dragSrc = null;
+
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+// ====================================================
+// 五、初始化
+// ====================================================
+function initQuiz() {
+    allQuestions = [];
+    moduleScores = quizData.modules.map(m => ({ name: m.name, score: 0, total: m.questions.length * 10 }));
+    // 追加排序游戏模块
+    moduleScores.push({ name: '检测流程', score: 0, total: 50 });
+    quizData.modules.forEach((mod, mi) => {
+        mod.questions.forEach(q => allQuestions.push({ ...q, moduleIndex: mi, moduleName: mod.name }));
+    });
+    const totalQ = allQuestions.length;
+    document.getElementById('totalQ').textContent = totalQ + '+排序';
+    renderTabs();
+    renderQuestion();
+}
+
+function renderTabs() {
+    const tabs = quizData.modules.map((m, i) =>
+        `<button class="tab-btn ${i === currentModuleIndex && !sortCompleted ? 'active' : ''}" onclick="jumpToModule(${i})">${m.name}</button>`
+    );
+    tabs.push(`<button class="tab-btn ${currentModuleIndex === 3 ? 'active' : ''} ${sortCompleted ? 'completed' : ''}" onclick="jumpToSortGame()">检测流程（排序）</button>`);
+    document.getElementById('moduleTabs').innerHTML = tabs.join('');
+}
+
+function jumpToModule(idx) {
+    currentQuestionIndex = quizData.modules.slice(0, idx).reduce((s, m) => s + m.questions.length, 0);
+    currentModuleIndex = idx;
+    answered = false;
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('sortingGame').style.display = 'none';
+    renderTabs();
+    renderQuestion();
+}
+
+function jumpToSortGame() {
+    currentModuleIndex = 3;
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('sortingGame').style.display = 'block';
+    renderTabs();
+    initSortGame();
+}
+
+// ====================================================
+// 六、问答题渲染
+// ====================================================
+function renderQuestion() {
+    if (currentQuestionIndex >= allQuestions.length) {
+        // 问答全做完，跳到排序
+        jumpToSortGame();
+        return;
+    }
+    const q = allQuestions[currentQuestionIndex];
+    currentModuleIndex = q.moduleIndex;
+    const cur = currentQuestionIndex + 1, tot = allQuestions.length;
+    document.getElementById('progressText').innerHTML = `第 ${cur} 题 / 共 ${tot} 题 + 排序`;
+    document.getElementById('progressFill').style.width = ((cur - 1) / (tot + 1) * 100) + '%';
+    document.getElementById('qNumber').textContent = `第${cur}题`;
+    document.getElementById('qType').textContent = '单选题';
+    document.getElementById('moduleTitle').textContent = q.moduleName;
+    document.getElementById('questionText').textContent = q.text;
+    const labels = ['A','B','C','D'];
+    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, i) =>
+        `<div class="option" id="opt${i}" onclick="selectOption(${i})"><span class="option-label">${labels[i]}</span><span class="option-text">${opt}</span></div>`
+    ).join('');
+    document.getElementById('explanation').className = 'explanation';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').style.display = 'inline-block';
+    document.getElementById('nextBtn').disabled = true;
+    answered = false;
+    renderTabs();
+}
+
+function selectOption(i) {
+    if (answered) return;
+    selectedOption = i;
+    document.querySelectorAll('.option').forEach((el, idx) => el.className = 'option' + (idx === i ? ' selected' : ''));
+}
+
+function submitAnswer() {
+    if (selectedOption === -1) { alert('请先选择一个答案！'); return; }
+    answered = true;
+    const q = allQuestions[currentQuestionIndex], correct = q.correct;
+    document.querySelectorAll('.option').forEach((el, idx) => {
+        el.onclick = null;
+        if (idx === correct) el.classList.add(selectedOption === correct ? 'correct' : 'show-correct');
+        if (idx === selectedOption && idx !== correct) el.classList.add('wrong');
+    });
+    const expEl = document.getElementById('explanation');
+    expEl.innerHTML = `<strong>解析：</strong>${q.explanation}`; expEl.classList.add('show');
+    if (selectedOption === correct) {
+        quizScore += 10;
+        moduleScores[q.moduleIndex].score += 10;
+        document.getElementById('scoreVal').textContent = quizScore + sortScore;
+    }
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('nextBtn').disabled = false;
+    selectedOption = -1;
+}
+
+function nextQuestion() { currentQuestionIndex++; answered = false; renderQuestion(); }
+
+// ====================================================
+// 七、排序游戏
+// ====================================================
+function initSortGame() {
+    slotContents = new Array(8).fill(0);
+    sortAttempts = 0;
+    // 对步骤编号1-8随机打乱
+    shuffledCards = shuffleArray([1,2,3,4,5,6,7,8]);
+    document.getElementById('sortAttempts').textContent = '尝试次数: 0';
+    document.getElementById('sortFeedback').className = 'sort-feedback';
+    document.getElementById('sortNextBtn').style.display = 'none';
+    document.getElementById('checkBtn').style.display = 'inline-block';
+    renderSortGame();
+}
+
+function reshuffleSortGame() {
+    // 将已放入槽位的全部收回，重新打乱
+    const allNums = [1,2,3,4,5,6,7,8];
+    slotContents = new Array(8).fill(0);
+    shuffledCards = shuffleArray(allNums);
+    document.getElementById('sortFeedback').className = 'sort-feedback';
+    document.getElementById('sortNextBtn').style.display = 'none';
+    document.getElementById('checkBtn').style.display = 'inline-block';
+    renderSortGame();
+}
+
+function renderSortGame() {
+    const sourceEl = document.getElementById('sortSource');
+    const slotsEl = document.getElementById('sortSlots');
+
+    // 源区域：显示还未被放入槽位的图片
+    const usedInSlots = new Set(slotContents.filter(n => n > 0));
+    const available = shuffledCards.filter(n => !usedInSlots.has(n));
+
+    sourceEl.innerHTML = available.map(num => {
+        const step = SORT_STEPS[num - 1];
+        return `<div class="sort-card" id="sc_${num}" draggable="true" data-num="${num}"
+            ondragstart="onSortDragStart(event,'source',${num})"
+            ondragend="onSortDragEnd(event)">
+            <img src="${SORT_IMG_PATH}${step.file}" alt="步骤${num}">
+            <div class="sc-label">图片${num}</div>
+        </div>`;
+    }).join('') || '<div style="color:#555;text-align:center;padding:20px;width:100%;grid-column:1/-1;">所有图片已放入槽位</div>';
+
+    // 槽位区域
+    slotsEl.innerHTML = SORT_STEPS.map((step, i) => {
+        const slotNum = i + 1;
+        const placedNum = slotContents[i];
+        const placedStep = placedNum ? SORT_STEPS[placedNum - 1] : null;
+        return `<div class="sort-slot" id="slot_${slotNum}" data-slot="${slotNum}"
+            ondragover="onSlotDragOver(event)"
+            ondragleave="onSlotDragLeave(event)"
+            ondrop="onSlotDrop(event,${slotNum})">
+            ${placedStep
+                ? `<div class="sort-card placed" draggable="true" data-num="${placedNum}"
+                    ondragstart="onSortDragStart(event,'slot',${slotNum})"
+                    ondragend="onSortDragEnd(event)"
+                    ondblclick="returnCardToSource(${slotNum})">
+                    <img src="${SORT_IMG_PATH}${placedStep.file}" alt="步骤${placedNum}">
+                    <div class="sc-label">图片${placedNum}</div>
+                </div>`
+                : `<div class="slot-num">${slotNum}</div>
+                   <div class="slot-label">${step.label}</div>`
+            }
+        </div>`;
+    }).join('');
+}
+
+function onSortDragStart(event, from, indexOrNum) {
+    dragSrc = { from, index: indexOrNum };
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', JSON.stringify(dragSrc));
+}
+function onSortDragEnd(event) { dragSrc = null; }
+
+function onSlotDragOver(event) { event.preventDefault(); event.currentTarget.classList.add('drag-over'); }
+function onSlotDragLeave(event) { event.currentTarget.classList.remove('drag-over'); }
+
+function onSlotDrop(event, slotNum) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    const raw = event.dataTransfer.getData('text/plain');
+    if (!raw && !dragSrc) return;
+    const src = dragSrc || JSON.parse(raw);
+    const slotIdx = slotNum - 1;
+
+    let cardNum = 0;
+    if (src.from === 'source') {
+        // 从源区域拖入槽位
+        cardNum = src.index; // src.index 是步骤编号
+    } else {
+        // 从另一个槽位拖入此槽位（交换）
+        const fromSlotIdx = src.index - 1;
+        cardNum = slotContents[fromSlotIdx];
+        // 如果目标槽位有内容，则交换
+        const existingNum = slotContents[slotIdx];
+        slotContents[fromSlotIdx] = existingNum;
+    }
+    slotContents[slotIdx] = cardNum;
+    renderSortGame();
+}
+
+function returnCardToSource(slotNum) {
+    // 双击从槽位取回
+    slotContents[slotNum - 1] = 0;
+    renderSortGame();
+}
+
+function checkSortOrder() {
+    sortAttempts++;
+    document.getElementById('sortAttempts').textContent = `尝试次数: ${sortAttempts}`;
+
+    // 检查是否所有槽位都已填满
+    if (slotContents.some(n => n === 0)) {
+        showSortFeedback('⚠️ 还有槽位未填入图片，请将所有8张图片都放入对应位置！', 'wrong');
+        return;
+    }
+
+    // 检查正确性：slotContents[i] 应该 === i+1
+    let correctCount = 0;
+    slotContents.forEach((num, i) => { if (num === i + 1) correctCount++; });
+
+    // 高亮正确/错误槽位
+    for (let i = 0; i < 8; i++) {
+        const slotEl = document.getElementById('slot_' + (i + 1));
+        slotEl.classList.remove('slot-correct', 'slot-wrong');
+        if (slotContents[i] > 0) {
+            slotEl.classList.add(slotContents[i] === i + 1 ? 'slot-correct' : 'slot-wrong');
+        }
+    }
+
+    if (correctCount === 8) {
+        // 全部正确
+        const bonus = sortAttempts === 1 ? 50 : sortAttempts <= 3 ? 40 : sortAttempts <= 5 ? 30 : 20;
+        sortScore = bonus;
+        moduleScores[3].score = sortScore;
+        document.getElementById('scoreVal').textContent = quizScore + sortScore;
+        showSortFeedback(`🎉 完全正确！${sortAttempts === 1 ? '一次就成功！获得满分50分' : `第${sortAttempts}次完成，获得${bonus}分`}`, 'correct');
+        document.getElementById('checkBtn').style.display = 'none';
+        document.getElementById('sortNextBtn').style.display = 'inline-block';
+        sortCompleted = true;
+        renderTabs();
+    } else {
+        showSortFeedback(`❌ ${correctCount}/8 张位置正确（绿色=正确，红色=错误），请继续调整！`, 'wrong');
+    }
+}
+
+function showSortFeedback(msg, type) {
+    const el = document.getElementById('sortFeedback');
+    el.textContent = msg;
+    el.className = 'sort-feedback show ' + type;
+}
+
+function finishSort() {
+    showResult();
+}
+
+// ====================================================
+// 八、结果面板
+// ====================================================
+function showResult() {
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('sortingGame').style.display = 'none';
+    document.getElementById('moduleTabs').style.display = 'none';
+    const resultPanel = document.getElementById('resultPanel');
+    resultPanel.classList.add('show');
+    const totalScore = quizScore + sortScore;
+    const maxScore = allQuestions.length * 10 + 50;
+    const pct = Math.round(totalScore / maxScore * 100);
+    document.getElementById('finalScore').textContent = `${totalScore} / ${maxScore} 分`;
+    document.getElementById('resultMsg').textContent =
+        pct >= 90 ? '优秀！你已全面掌握磁粉检测知识！' :
+        pct >= 70 ? '良好！还有一些知识点需要巩固。' :
+        pct >= 60 ? '及格，建议复习相关知识后再测试。' : '需要加强学习，认真复习磁粉检测知识。';
+    document.getElementById('moduleScores').innerHTML = moduleScores.map(m => `
+        <div style="display:flex;justify-content:space-between;padding:8px 15px;background:rgba(40,44,68,0.6);border-radius:8px;margin:5px 0;font-size:0.9rem;">
+            <span style="color:#ccc;">${m.name}</span>
+            <span style="color:#ffd700;font-weight:bold;">${m.score} / ${m.total} 分</span>
+        </div>`).join('');
+}
+
+function retryQuiz() {
+    quizScore = 0; sortScore = 0; currentModuleIndex = 0; currentQuestionIndex = 0;
+    answered = false; sortCompleted = false;
+    document.getElementById('scoreVal').textContent = 0;
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('sortingGame').style.display = 'none';
+    document.getElementById('moduleTabs').style.display = 'flex';
+    document.getElementById('resultPanel').classList.remove('show');
+    initQuiz();
+}
+
+// ====================================================
+// 九、触摸拖拽（移动端排序游戏）
+// ====================================================
+let touchSortCard = null, touchSortFrom = null, touchSortClone = null;
+
+document.addEventListener('touchstart', e => {
+    const cardEl = e.target.closest('.sort-card');
+    if (!cardEl || !document.getElementById('sortingGame').style.display || document.getElementById('sortingGame').style.display === 'none') return;
+    const num = parseInt(cardEl.dataset.num);
+    // 判断来源：source 还是 slot
+    const slotEl = cardEl.closest('.sort-slot');
+    touchSortFrom = slotEl ? { from: 'slot', index: parseInt(slotEl.dataset.slot) } : { from: 'source', index: num };
+    touchSortCard = num;
+    touchSortClone = cardEl.cloneNode(true);
+    const rect = cardEl.getBoundingClientRect();
+    touchSortClone.style.cssText = `position:fixed;width:${rect.width}px;opacity:0.8;pointer-events:none;z-index:999;border-radius:8px;overflow:hidden;transition:none;`;
+    touchSortClone.style.left = e.touches[0].clientX - rect.width / 2 + 'px';
+    touchSortClone.style.top = e.touches[0].clientY - rect.height / 2 + 'px';
+    document.body.appendChild(touchSortClone);
+    cardEl.style.opacity = '0.3';
+}, { passive: true });
+
+document.addEventListener('touchmove', e => {
+    if (!touchSortClone) return;
+    e.preventDefault();
+    const x = e.touches[0].clientX, y = e.touches[0].clientY;
+    touchSortClone.style.left = x - parseInt(touchSortClone.style.width) / 2 + 'px';
+    touchSortClone.style.top = y - parseInt(touchSortClone.style.width) / 2 + 'px';
+    document.querySelectorAll('.sort-slot').forEach(s => s.classList.remove('drag-over'));
+    touchSortClone.style.display = 'none';
+    const el = document.elementFromPoint(x, y);
+    touchSortClone.style.display = '';
+    const slotEl = el && el.closest('.sort-slot');
+    if (slotEl) slotEl.classList.add('drag-over');
+}, { passive: false });
+
+document.addEventListener('touchend', e => {
+    if (!touchSortClone || touchSortCard === null) { cleanTouch(); return; }
+    const x = e.changedTouches[0].clientX, y = e.changedTouches[0].clientY;
+    touchSortClone.style.display = 'none';
+    const el = document.elementFromPoint(x, y);
+    touchSortClone.style.display = '';
+    document.querySelectorAll('.sort-slot').forEach(s => s.classList.remove('drag-over'));
+    const slotEl = el && el.closest('.sort-slot');
+    if (slotEl) {
+        const slotNum = parseInt(slotEl.dataset.slot);
+        const slotIdx = slotNum - 1;
+        if (touchSortFrom.from === 'source') {
+            slotContents[slotIdx] = touchSortCard;
+        } else {
+            const fromIdx = touchSortFrom.index - 1;
+            const existingNum = slotContents[slotIdx];
+            slotContents[slotIdx] = touchSortCard;
+            slotContents[fromIdx] = existingNum;
+        }
+        renderSortGame();
+    } else {
+        // 拖到空处，恢复显示
+        const cardId = touchSortFrom.from === 'source' ? `sc_${touchSortCard}` : null;
+        if (cardId) { const c = document.getElementById(cardId); if (c) c.style.opacity = '1'; }
+        renderSortGame();
+    }
+    cleanTouch();
+});
+
+function cleanTouch() {
+    if (touchSortClone) { touchSortClone.remove(); touchSortClone = null; }
+    touchSortCard = null; touchSortFrom = null;
+}
+
+// 启动
+initQuiz();
+</script>
+</body>
+</html>

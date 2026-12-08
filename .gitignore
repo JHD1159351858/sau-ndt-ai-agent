@@ -1,0 +1,45 @@
+# ============ 密钥与本地环境 ============
+.env
+.env.local
+.env.*.local
+
+# ============ Python 虚拟环境与缓存 ============
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+
+# ============ 前端依赖与构建产物 ============
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# ============ IDE 与工具配置 ============
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+
+# ============ 运行时生成物 ============
+output/
+materials/
+
+# ============ 超大媒体、演示视频与答辩附件 ============
+*.mp4
+*.mov
+*.avi
+*.pptx
+*.ppt
+*.doc
+*.docx
+*.xlsx
+文件/
+无损探伤小助手/
+4e025738244cd755a11f15ab8a260864.png
+fill_*.py
+generate_*.py
+convert_md_to_docx.py

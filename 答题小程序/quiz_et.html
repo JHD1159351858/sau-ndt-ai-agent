@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>涡流检测 - 知识答题</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: linear-gradient(135deg, #0c0e21 0%, #1e2238 100%); color: #e0e0e0; min-height: 100vh; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; padding: 25px; background: rgba(30,34,56,0.9); border-radius: 15px; border: 2px solid #ff9f43; }
+        .back-btn { display: inline-block; color: #ff9f43; text-decoration: none; font-size: 0.9rem; margin-bottom: 10px; padding: 5px 12px; border: 1px solid #ff9f43; border-radius: 20px; transition: all 0.2s; }
+        .back-btn:hover { background: #ff9f43; color: #0c0e21; }
+        h1 { font-size: 2rem; color: #ff9f43; text-shadow: 0 0 15px rgba(255,159,67,0.4); margin: 10px 0 5px; }
+        .subtitle { color: #888; font-size: 0.9rem; }
+        .progress-bar { background: rgba(40,44,68,0.9); border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #333; }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9rem; color: #aaa; }
+        .progress-track { background: #1e2238; border-radius: 10px; height: 10px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #ff9f43, #ffd700); height: 100%; border-radius: 10px; transition: width 0.4s ease; }
+        .score-display { font-size: 1.1rem; font-weight: bold; color: #ffd700; }
+        .module-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { padding: 8px 16px; border: 1px solid #444; border-radius: 20px; background: rgba(40,44,68,0.7); color: #aaa; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .tab-btn.active { background: #ff9f43; color: #0c0e21; border-color: #ff9f43; font-weight: bold; }
+        .question-card { background: rgba(30,34,56,0.9); border-radius: 15px; padding: 30px; margin-bottom: 20px; border: 1px solid #333; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .question-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .q-number { background: #ff9f43; color: #0c0e21; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: bold; }
+        .q-type { color: #888; font-size: 0.85rem; }
+        .question-text { font-size: 1.05rem; color: #e0e0e0; line-height: 1.7; margin-bottom: 20px; font-weight: 500; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { padding: 13px 18px; border-radius: 10px; border: 1px solid #444; background: rgba(40,44,68,0.6); cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 10px; }
+        .option:hover { border-color: #ff9f43; background: rgba(255,159,67,0.1); }
+        .option.selected { border-color: #ff9f43; background: rgba(255,159,67,0.2); }
+        .option.correct { border-color: #51cf66; background: rgba(81,207,102,0.2); }
+        .option.wrong { border-color: #ff4444; background: rgba(255,68,68,0.2); }
+        .option.show-correct { border-color: #51cf66; background: rgba(81,207,102,0.15); }
+        .option-label { min-width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.85rem; background: rgba(255,255,255,0.1); flex-shrink: 0; margin-top: 1px; }
+        .option.correct .option-label, .option.show-correct .option-label { background: #51cf66; color: #0c0e21; }
+        .option.wrong .option-label { background: #ff4444; color: #fff; }
+        .option.selected:not(.correct):not(.wrong) .option-label { background: #ff9f43; color: #0c0e21; }
+        .option-text { flex: 1; line-height: 1.5; color: #ddd; font-size: 0.95rem; }
+        .explanation { margin-top: 15px; padding: 15px; background: rgba(255,215,0,0.08); border-left: 3px solid #ffd700; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #ccc; line-height: 1.6; display: none; }
+        .explanation.show { display: block; }
+        .explanation strong { color: #ffd700; }
+        .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn { padding: 10px 24px; border: none; border-radius: 25px; cursor: pointer; font-size: 0.95rem; font-weight: bold; transition: all 0.2s; }
+        .btn-submit { background: #ff9f43; color: #0c0e21; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,159,67,0.4); }
+        .btn-next { background: #ffd700; color: #0c0e21; }
+        .btn-next:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,215,0,0.4); }
+        .btn:disabled { background: #555; color: #888; cursor: not-allowed; transform: none; box-shadow: none; }
+        .result-panel { background: rgba(30,34,56,0.95); border-radius: 15px; padding: 40px; text-align: center; border: 2px solid #51cf66; display: none; }
+        .result-panel.show { display: block; }
+        .result-score { font-size: 3.5rem; font-weight: bold; color: #ffd700; margin: 15px 0; }
+        .result-msg { font-size: 1.1rem; color: #ccc; margin-bottom: 25px; }
+        .btn-retry { background: #51cf66; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; }
+        .btn-retry:hover { transform: translateY(-2px); }
+        .btn-home { background: #ffd700; color: #0c0e21; padding: 12px 30px; border: none; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; margin: 5px; transition: all 0.2s; text-decoration: none; display: inline-block; }
+        .btn-home:hover { transform: translateY(-2px); }
+        .module-title { font-size: 1.2rem; color: #ff9f43; font-weight: bold; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #333; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <a href="index.html" class="back-btn">← 返回主页</a>
+        <h1>⚡ 涡流检测</h1>
+        <p class="subtitle">Eddy Current Testing (ET)</p>
+    </header>
+
+    <div class="progress-bar">
+        <div class="progress-info">
+            <span id="progressText">第 1 题 / 共 <span id="totalQ">0</span> 题</span>
+            <span class="score-display">得分: <span id="scoreVal">0</span></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="module-tabs" id="moduleTabs"></div>
+
+    <div id="quizArea">
+        <div class="question-card">
+            <div class="question-header">
+                <span class="q-number" id="qNumber">第1题</span>
+                <span class="q-type" id="qType">单选题</span>
+            </div>
+            <div class="module-title" id="moduleTitle"></div>
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <div class="explanation" id="explanation"></div>
+            <div class="btn-row">
+                <button class="btn btn-submit" id="submitBtn" onclick="submitAnswer()">确认答案</button>
+                <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>下一题 →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="result-panel" id="resultPanel">
+        <h2>🎉 答题完成！</h2>
+        <div class="result-score" id="finalScore">0分</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div id="moduleScores" style="margin-bottom:25px;"></div>
+        <button class="btn-retry" onclick="retryQuiz()">重新答题</button>
+        <a href="index.html" class="btn-home">返回主页</a>
+    </div>
+</div>
+
+<script>
+const quizData = {
+    modules: [
+        {
+            id: 'principle',
+            name: '检测原理',
+            questions: [
+                {
+                    text: '涡流检测（ET）的基本原理是什么？',
+                    options: [
+                        '利用超声波在导体中传播时的反射检测缺陷',
+                        '向导电工件中通以交流电，通过工件本身电阻变化判断缺陷',
+                        '利用交变磁场在导电工件中感应出涡流，缺陷会改变涡流的大小和分布，通过检测线圈阻抗变化来发现缺陷',
+                        '利用X射线穿透导电材料时的吸收变化检测缺陷'
+                    ],
+                    correct: 2,
+                    explanation: '涡流检测原理：当通有交变电流的检测线圈靠近导电工件时，线圈产生的交变磁场在工件中感应出闭合的涡旋状感应电流（涡流）。工件中的缺陷（裂纹、气孔等）会阻断涡流路径，改变涡流的大小和分布，从而改变线圈的电磁负载（阻抗）。通过精确测量线圈阻抗的变化（幅值和相位），可以判断缺陷的存在和特征。'
+                },
+                {
+                    text: '涡流检测中，趋肤效应（集肤效应）是指什么？它对检测深度有什么影响？',
+                    options: [
+                        '超声波只在工件表面传播的现象，与涡流检测无关',
+                        '涡流主要集中在导体表面薄层内，随深度增加呈指数衰减；频率越高，趋肤深度（δ）越小，检测越局限于表面',
+                        '涡流在导体内部最强，表面最弱',
+                        '趋肤效应只发生在磁性材料中'
+                    ],
+                    correct: 1,
+                    explanation: '趋肤效应：交变电流（涡流）在导体中的分布不均匀，主要集中在表面，随深度增加呈指数衰减。标准趋肤深度δ = 503√(ρ/μf)，其中ρ为电阻率，μ为相对磁导率，f为频率。频率越高，δ越小，涡流越集中于表面；频率越低，δ越大，可检测更深的缺陷。因此，通过调节检测频率可以控制检测深度。通常在一个标准趋肤深度处，涡流密度降至表面的约37%（1/e）。'
+                },
+                {
+                    text: '涡流检测中，影响线圈阻抗的主要因素有哪些？',
+                    options: [
+                        '只有缺陷会影响线圈阻抗',
+                        '导电率（电导率）、磁导率、工件尺寸（直径/厚度）、提离效应（探头与工件间距）、以及缺陷',
+                        '只有电导率和磁导率影响阻抗',
+                        '温度是唯一影响阻抗的因素'
+                    ],
+                    correct: 1,
+                    explanation: '影响涡流检测线圈阻抗的因素（阻抗平面图中体现）：①导电率（电导率σ）：影响涡流强度；②磁导率（μ）：铁磁性材料磁导率高，影响很大；③工件几何尺寸：管径/壁厚变化；④提离效应（Lift-off）：探头与工件表面间距变化（常见干扰因素）；⑤缺陷：裂纹、腐蚀减薄等改变涡流分布；⑥温度：影响电导率。实际检测中需将缺陷信号从干扰因素中分离出来。'
+                },
+                {
+                    text: '涡流检测中，阻抗平面图（阻抗图）的作用是？',
+                    options: [
+                        '用于显示工件的几何形状',
+                        '将线圈阻抗的实部（电阻R）和虚部（感抗X）在复平面上显示，通过信号轨迹的方向和幅度区分不同类型的干扰因素和缺陷信号',
+                        '只用于校准仪器增益',
+                        '阻抗平面图不在工业检测中使用'
+                    ],
+                    correct: 1,
+                    explanation: '阻抗平面图（Impedance Plane Display）将线圈阻抗的变化分解为电阻分量（R轴）和感抗分量（X轴）在复平面上显示。不同影响因素（提离、导电率、裂纹、壁厚变化等）在阻抗平面上产生不同方向和幅度的轨迹，形成特征性图形。通过相位分析（信号角度）可以区分缺陷信号与干扰信号，这是涡流检测信号分析的重要工具。'
+                },
+                {
+                    text: '涡流检测最适合检测哪类材料和缺陷？',
+                    options: [
+                        '非导电材料（如陶瓷、玻璃）的内部缺陷',
+                        '导电材料（金属）的表面及近表面缺陷（如裂纹、腐蚀减薄），特别适合管材、棒材的快速在线检测',
+                        '任何材料的深层内部缺陷',
+                        '只适合铁磁性材料的检测'
+                    ],
+                    correct: 1,
+                    explanation: '涡流检测的适用范围：①仅适用于导电材料（各种金属）；②主要检测表面及近表面（受趋肤深度限制，通常≤5mm，具体取决于材料和频率）缺陷；③对裂纹、腐蚀坑、表面划伤特别敏感；④最适合管材（穿过式线圈）、棒材、板材的高速在线自动检测；⑤也可用于硬度分选、电导率测量（材料分选）等。'
+                }
+            ]
+        },
+        {
+            id: 'pros_cons',
+            name: '检测优缺点',
+            questions: [
+                {
+                    text: '涡流检测最突出的优点是？',
+                    options: [
+                        '可以检测非导电材料的深层缺陷',
+                        '不需要耦合剂、可非接触检测、检测速度快（适合高速在线检测）、对表面裂纹和导电率变化灵敏',
+                        '可以检测工件内部几十厘米深的缺陷',
+                        '设备最便宜，操作最简单'
+                    ],
+                    correct: 1,
+                    explanation: '涡流检测的主要优点：①非接触检测，不需要耦合剂，探头可与工件保持一定间距；②检测速度极快，适合高速在线自动检测（如钢管生产线）；③对表面和近表面裂纹灵敏度高；④可同时测量多种参数（导电率、壁厚、硬度等）；⑤可在高温、腐蚀性环境下使用；⑥设备轻便，适合现场检测；⑦可以自动化，适合批量检测。'
+                },
+                {
+                    text: '涡流检测的主要局限性有哪些？',
+                    options: [
+                        '只能在实验室中使用，不能现场检测',
+                        '只能检测导电材料；受趋肤效应限制只能检测表面及近表面；对粗糙表面、工件形状变化等噪声敏感；对深层缺陷不适用',
+                        '不能检测金属材料',
+                        '检测结果无法数字化存储'
+                    ],
+                    correct: 1,
+                    explanation: '涡流检测的主要局限：①只适用于导电材料，不能检测非金属；②受趋肤效应限制，穿透深度有限（通常仅几毫米），无法发现深层内部缺陷；③对工件表面状态（粗糙度、镀层、油漆）、形状突变（边缘效应）、夹具干扰等噪声敏感；④对平行于工件表面的层状缺陷（分层）不敏感；⑤信号分析较复杂，需要有经验的操作人员；⑥工件材质和尺寸变化都影响信号（需校准）。'
+                },
+                {
+                    text: '涡流检测中，"提离效应"（Lift-off effect）是什么？如何应对？',
+                    options: [
+                        '探头过热后自动提升的保护机制',
+                        '探头与工件间距变化引起线圈阻抗变化，产生干扰信号，与缺陷信号混叠；可通过相位旋转、选择合适频率和探头来抑制',
+                        '工件在检测中被提起的现象',
+                        '提离效应有助于提高检测灵敏度'
+                    ],
+                    correct: 1,
+                    explanation: '提离效应：表面式探头与工件表面距离（Lift-off）的微小变化会引起较大的阻抗变化，产生强烈干扰信号，可能掩盖缺陷信号。应对措施：①利用相位分析（阻抗平面图中提离信号方向与缺陷信号方向不同，通过相位旋转分离）；②使用自比式（差动式）线圈自动补偿提离变化；③选择合适的检测频率（较低频率时提离效应相对较小）；④保持探头与工件稳定接触。'
+                },
+                {
+                    text: '脉冲涡流（PEC）检测相比传统单频涡流检测的优势是？',
+                    options: [
+                        '脉冲涡流检测速度更慢，但精度更高',
+                        '利用宽频谱脉冲包含多个频率成分，可同时获得不同深度的信息，能检测更厚的保温层下金属腐蚀减薄，穿透深度更大',
+                        '脉冲涡流只能用于薄板检测',
+                        '脉冲涡流不受提离效应影响'
+                    ],
+                    correct: 1,
+                    explanation: '脉冲涡流（PEC）技术：发射短时脉冲（含丰富频率成分），通过检测不同时刻的响应信号（低频成分穿透更深），可以评估不同深度的信息。主要优势：①穿透深度远大于单频涡流，可穿过厚绝热层（100mm以上）检测金属壁厚；②特别适用于在役设备保温层下腐蚀（CUI）检测；③可通过信号时域分析区分不同深度的壁厚减薄。目前广泛用于石化、电力设备不拆保温检测。'
+                },
+                {
+                    text: '与磁粉检测相比，涡流检测对表面裂纹检测的独特优势是？',
+                    options: [
+                        '涡流检测对裂纹灵敏度总是高于磁粉检测',
+                        '涡流检测可检测非铁磁性导电材料（如铝合金、铜合金、奥氏体钢）的表面裂纹，且可非接触、自动化检测',
+                        '涡流检测不需要对工件进行预处理',
+                        '涡流检测可以检测更深的裂纹'
+                    ],
+                    correct: 1,
+                    explanation: '与MT相比，ET的独特优势：①可检测非铁磁性导电材料（铝合金、钛合金、铜、奥氏体不锈钢等），MT对这些材料无效；②非接触，不需要耦合剂，高速自动化；③适合管材、棒材的在线检测；④信号可数字化处理。MT的优势：对铁磁性材料灵敏度极高，直观显示磁痕，可检测近表面缺陷（不仅限于表面）。两者各有适用范围，有时互补使用。'
+                }
+            ]
+        },
+        {
+            id: 'equipment',
+            name: '检测设备结构',
+            questions: [
+                {
+                    text: '涡流检测仪的主要组成部分包括？',
+                    options: [
+                        '只包含线圈和交流电源',
+                        '振荡器（产生正弦交流信号）、线圈（探头）、信号处理电路（检波、滤波、相位分析）、显示器（阻抗平面图/时域信号）、报警电路',
+                        '主要包含X射线管和胶片',
+                        '由超声发射接收器和压电探头组成'
+                    ],
+                    correct: 1,
+                    explanation: '涡流检测仪主要组成：①振荡器（信号发生器）：产生选定频率（几Hz至几MHz）的正弦交流电；②平衡电路：将线圈阻抗与参考阻抗平衡（差动检测）；③相敏检波器：将阻抗变化分解为实部（R）和虚部（X）分量；④滤波器：去除噪声；⑤相位旋转：调整信号方向以抑制干扰；⑥显示系统：阻抗平面图（X-Y轴）或时域波形；⑦报警系统：自动报警。探头（线圈）是外接的传感元件。'
+                },
+                {
+                    text: '涡流检测探头按线圈配置可分为哪几类？各自用途是什么？',
+                    options: [
+                        '只有一种类型的探头',
+                        '绝对式（单线圈，与标准参考比较）、差动式（双线圈自比，抑制缓慢变化噪声）、外通过式（管/棒检测）、内穿过式（管内壁检测）、表面式（平面/曲面检测）',
+                        '只有外通过式和内穿过式两种',
+                        '探头类型由工件材质决定，与配置无关'
+                    ],
+                    correct: 1,
+                    explanation: '涡流探头分类：①按信号处理：绝对式（单线圈与参考比较，可检测缓慢变化，如腐蚀减薄）；差动式（两相邻线圈自比，相互抵消缓慢变化，对突变缺陷/裂纹灵敏，抑制提离和材质均匀变化噪声）；②按形状用途：外通过式（穿过式，管/棒外检）；内穿过式（插入管内，检测换热管内壁）；表面式（平置于表面，检测板材和焊缝）；点式探头（小直径，高分辨率，精细检测）。'
+                },
+                {
+                    text: '换热器管涡流检测中，常用的内插式多频涡流检测系统的优势是？',
+                    options: [
+                        '只能在单一频率下工作，检测速度较慢',
+                        '同时使用多个频率，可以区分和抑制不同干扰因素（如支撑板信号、沉积物等），提高缺陷检出率和定量精度',
+                        '多频系统只用于外部检测',
+                        '多频系统使检测更慢，但更准确'
+                    ],
+                    correct: 1,
+                    explanation: '多频涡流检测（MFT）：同时施加多个不同频率的激励信号（如100kHz、300kHz等），利用不同频率对管壁不同位置（内壁、外壁）的敏感度差异，通过信号混合（混频）处理，可以：①"混消"支撑板信号，防止其掩盖缺陷；②区分内壁和外壁缺陷；③提高小缺陷的检出率；④对腐蚀减薄进行更准确定量。广泛用于电厂冷凝器、换热器的在役检测。'
+                },
+                {
+                    text: '涡流检测中，参考试块（对比试块）的作用是？',
+                    options: [
+                        '仅用于训练操作人员，不用于实际检测',
+                        '与被检工件材质相同、尺寸相近，含有人工制备的已知缺陷（如刻槽、钻孔），用于校准仪器灵敏度和相位，建立缺陷评定基准',
+                        '用于测量探头的电阻值',
+                        '参考试块只用于磁粉检测，涡流不需要'
+                    ],
+                    correct: 1,
+                    explanation: '涡流检测参考试块（对比试块）的要求和用途：①材质：与被检工件相同（电导率、磁导率相近）；②尺寸：与工件相似；③人工缺陷：通常含有不同深度的外刻槽（OD刻槽）、内刻槽（ID刻槽）、通孔等标准参考缺陷；④用途：调节仪器增益和相位（使各种类型缺陷信号处于最佳显示位置），建立报警阈值，验证检测灵敏度符合标准要求。'
+                },
+                {
+                    text: '旋转涡流检测（RFT/旋转式探头）相比穿过式探头检测管材的优势是？',
+                    options: [
+                        '旋转式探头比穿过式速度更快',
+                        '旋转式探头声束更聚焦，对轴向裂纹（纵向缺陷）和点蚀更敏感；穿过式对环向（横向）缺陷和壁厚均匀减薄更灵敏',
+                        '旋转式探头可以检测非导电管材',
+                        '两种方式检测效果完全相同'
+                    ],
+                    correct: 1,
+                    explanation: '穿过式线圈：环绕管外圆周，对管横截面进行整体评估，对周向（横向）缺陷和壁厚减薄灵敏，速度快，适合在线批量检测；对纵向（轴向）裂纹和小点蚀不够灵敏。旋转式（RFT）探头：探头高速旋转同时轴向推进，对纵向裂纹和局部点蚀更灵敏，可实现管材全面积扫查，但速度较慢；适合用于管材质量精检。两种方式常结合使用。'
+                }
+            ]
+        },
+        {
+            id: 'procedure',
+            name: '检测流程',
+            questions: [
+                {
+                    text: '涡流检测的基本操作流程是？',
+                    options: [
+                        '直接扫查工件，根据仪器读数判断',
+                        '检测前准备（参数确认、探头选择）→ 参考试块校准（灵敏度、相位）→ 系统验证 → 工件扫查 → 信号评定 → 记录报告',
+                        '磁化工件后进行涡流检测',
+                        '先进行超声检测，再用涡流复验'
+                    ],
+                    correct: 1,
+                    explanation: '涡流检测标准流程：①检测前准备：确认检测规程，选择探头（类型、尺寸、频率）和仪器参数；②参考试块校准：使用与工件相同材质的参考试块，调节仪器增益和相位，使参考缺陷信号幅度和位置符合要求；③系统验证：确认整个系统（仪器、探头、线缆）工作正常；④工件扫查：按规定速度和路径扫查，记录可疑信号；⑤信号评定：分析信号特征（幅度、相位）评定缺陷；⑥出具检测报告。'
+                },
+                {
+                    text: '涡流检测中，选择检测频率的主要依据是什么？',
+                    options: [
+                        '频率越高越好，灵敏度越高',
+                        '根据所需检测深度（标准趋肤深度δ与频率成反比）、材料的导电率和磁导率以及对缺陷类型的灵敏度要求进行综合选择',
+                        '频率固定为100kHz，不需要选择',
+                        '只根据仪器的最大频率范围选择'
+                    ],
+                    correct: 1,
+                    explanation: '频率选择依据：①检测深度要求：需要检测更深缺陷时选低频（δ大），表面缺陷用高频；②材料电导率σ和磁导率μ：δ = 503√(ρ/μf)，材料电导率高或磁导率高时需用更低频率；③工件几何特征：管材直径与壁厚比；④缺陷类型：表面裂纹用高频，内壁缺陷或壁厚测量用低频。实际中常需试验优化，有时同时用多个频率（多频法）以平衡各种要求。'
+                },
+                {
+                    text: '涡流检测校准时，如何进行相位调节（相位旋转）？',
+                    options: [
+                        '相位不需要调节，使用默认值即可',
+                        '通过调节仪器相位旋转功能，使提离信号（或参考噪声）方向沿水平轴，使缺陷信号垂直于提离信号，从而最大化缺陷信号的可识别性并抑制干扰',
+                        '相位旋转只用于磁性材料检测',
+                        '随机调节相位，找到信号最大的位置'
+                    ],
+                    correct: 1,
+                    explanation: '相位调节（Phase Rotation）：在阻抗平面图上，提离信号（主要干扰）和缺陷信号的方向不同。通过仪器的相位旋转功能，将提离信号调整到水平（X轴）方向，此时缺陷信号会在垂直（Y轴）方向上有最大分量，与提离信号正交，从而：①最大化缺陷信号分量；②最小化提离干扰对缺陷判断的影响；③使X-Y报警门设置更有效。这是涡流检测信号处理的关键步骤。'
+                },
+                {
+                    text: '在换热器管道涡流检测中，如何区分内壁缺陷和外壁缺陷？',
+                    options: [
+                        '内外壁缺陷无法区分，只能判断有无缺陷',
+                        '利用不同频率信号的相位差异：高频信号对内壁缺陷相位超前，低频信号穿透深、对外壁缺陷也有响应；通过相位角分析可以判断缺陷位置（内壁/外壁）',
+                        '内壁缺陷信号幅度总是高于外壁缺陷',
+                        '内外壁缺陷信号在阻抗平面图上的幅度完全相同'
+                    ],
+                    correct: 1,
+                    explanation: '区分内外壁缺陷的方法：①相位角法：涡流从探头（位于管内）向外传播，到达内壁缺陷的传播时间短（相位超前），到达外壁缺陷时间长（相位滞后）。在阻抗平面图上，内壁缺陷信号和外壁缺陷信号的相位角不同，通过测量信号相位角可以判断缺陷是内壁还是外壁。②多频法：不同频率对内外壁的穿透深度不同，通过对比不同频率的响应也可辅助判断。这是内插式涡流检测换热器管的核心技术之一。'
+                },
+                {
+                    text: '涡流检测报告中，通常需要记录哪些关键信息？',
+                    options: [
+                        '只需记录检测日期和操作人员姓名',
+                        '工件信息、检测标准、探头规格、检测频率/参数、参考试块和校准记录、缺陷信号特征（相位/幅度/位置）、评定结论',
+                        '仅需标注合格或不合格',
+                        '只需记录发现的缺陷数量'
+                    ],
+                    correct: 1,
+                    explanation: '完整涡流检测报告应包括：①被检工件信息（材质、规格、数量、编号）；②检测标准/规程；③仪器型号和校准状态；④探头类型、规格、频率参数；⑤参考试块材质和缺陷规格；⑥灵敏度校准和相位调节记录；⑦扫查速度和覆盖率；⑧异常信号记录（位置、相位角、幅度）；⑨评定结论（合格/不合格，缺陷类型和严重程度）；⑩检测人员资质、签名和日期。'
+                }
+            ]
+        }
+    ]
+};
+
+let currentModuleIndex = 0, currentQuestionIndex = 0, score = 0, answered = false;
+let moduleScores = [], allQuestions = [], selectedOption = -1;
+
+function initQuiz() {
+    allQuestions = [];
+    moduleScores = quizData.modules.map(m => ({ name: m.name, score: 0, total: m.questions.length * 10 }));
+    quizData.modules.forEach((mod, mi) => mod.questions.forEach(q => allQuestions.push({ ...q, moduleIndex: mi, moduleName: mod.name })));
+    document.getElementById('totalQ').textContent = allQuestions.length;
+    renderTabs(); renderQuestion();
+}
+function renderTabs() {
+    document.getElementById('moduleTabs').innerHTML = quizData.modules.map((m, i) =>
+        `<button class="tab-btn ${i === currentModuleIndex ? 'active' : ''}" onclick="jumpToModule(${i})">${m.name}</button>`).join('');
+}
+function jumpToModule(idx) {
+    currentQuestionIndex = quizData.modules.slice(0, idx).reduce((s, m) => s + m.questions.length, 0);
+    currentModuleIndex = idx; answered = false; renderTabs(); renderQuestion();
+}
+function renderQuestion() {
+    if (currentQuestionIndex >= allQuestions.length) { showResult(); return; }
+    const q = allQuestions[currentQuestionIndex];
+    currentModuleIndex = q.moduleIndex;
+    const cur = currentQuestionIndex + 1, tot = allQuestions.length;
+    document.getElementById('progressText').innerHTML = `第 ${cur} 题 / 共 <span id="totalQ">${tot}</span> 题`;
+    document.getElementById('progressFill').style.width = ((cur - 1) / tot * 100) + '%';
+    document.getElementById('qNumber').textContent = `第${cur}题`;
+    document.getElementById('moduleTitle').textContent = q.moduleName;
+    document.getElementById('questionText').textContent = q.text;
+    const labels = ['A','B','C','D'];
+    document.getElementById('optionsContainer').innerHTML = q.options.map((opt, i) =>
+        `<div class="option" id="opt${i}" onclick="selectOption(${i})"><span class="option-label">${labels[i]}</span><span class="option-text">${opt}</span></div>`).join('');
+    document.getElementById('explanation').className = 'explanation';
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').style.display = 'inline-block';
+    document.getElementById('nextBtn').disabled = true;
+    answered = false; renderTabs();
+}
+function selectOption(i) {
+    if (answered) return;
+    selectedOption = i;
+    document.querySelectorAll('.option').forEach((el, idx) => el.className = 'option' + (idx === i ? ' selected' : ''));
+}
+function submitAnswer() {
+    if (selectedOption === -1) { alert('请先选择一个答案！'); return; }
+    answered = true;
+    const q = allQuestions[currentQuestionIndex], correct = q.correct;
+    document.querySelectorAll('.option').forEach((el, idx) => {
+        el.onclick = null;
+        if (idx === correct) el.classList.add(selectedOption === correct ? 'correct' : 'show-correct');
+        if (idx === selectedOption && idx !== correct) el.classList.add('wrong');
+    });
+    const expEl = document.getElementById('explanation');
+    expEl.innerHTML = `<strong>解析：</strong>${q.explanation}`; expEl.classList.add('show');
+    if (selectedOption === correct) { score += 10; moduleScores[q.moduleIndex].score += 10; document.getElementById('scoreVal').textContent = score; }
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('nextBtn').disabled = false;
+    selectedOption = -1;
+}
+function nextQuestion() { currentQuestionIndex++; answered = false; renderQuestion(); }
+function showResult() {
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('moduleTabs').style.display = 'none';
+    document.getElementById('resultPanel').classList.add('show');
+    const total = allQuestions.length * 10, pct = Math.round(score / total * 100);
+    document.getElementById('finalScore').textContent = `${score} / ${total} 分`;
+    document.getElementById('resultMsg').textContent = pct >= 90 ? '优秀！你已掌握涡流检测的核心知识！' : pct >= 70 ? '良好！还有一些知识点需要巩固。' : pct >= 60 ? '及格，建议复习相关知识后再测试。' : '需要加强学习，认真复习涡流检测知识。';
+    document.getElementById('moduleScores').innerHTML = moduleScores.map(m =>
+        `<div style="display:flex;justify-content:space-between;padding:8px 15px;background:rgba(40,44,68,0.6);border-radius:8px;margin:5px 0;font-size:0.9rem;"><span style="color:#ccc;">${m.name}</span><span style="color:#ffd700;font-weight:bold;">${m.score} / ${m.total} 分</span></div>`).join('');
+}
+function retryQuiz() {
+    score = 0; currentModuleIndex = 0; currentQuestionIndex = 0; answered = false;
+    document.getElementById('scoreVal').textContent = 0;
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('moduleTabs').style.display = 'flex';
+    document.getElementById('resultPanel').classList.remove('show');
+    initQuiz();
+}
+initQuiz();
+</script>
+</body>
+</html>

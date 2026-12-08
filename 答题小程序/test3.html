@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>磁粉检测步骤 - 第三关卡</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0c0e21 0%, #1e2238 100%);
+            color: #ffd700;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 34, 56, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid #444;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #ffd700;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+        .phase {
+            display: none;
+        }
+        .phase.active {
+            display: block;
+        }
+        /* 第一阶段样式 - 分类上传 */
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        .step-categories {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 992px) {
+            .step-categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .category {
+            background: rgba(40, 44, 68, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid #555;
+        }
+        .category h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        .upload-area {
+            border: 2px dashed #ffd700;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 100px;
+            background: rgba(30, 34, 56, 0.5);
+        }
+        .upload-area.highlight {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: #ffaa00;
+        }
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: center;
+            min-height: 80px;
+        }
+        .preview-item {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border: 2px solid #ffd700;
+            border-radius: 5px;
+            background: #222;
+        }
+        .category-count {
+            font-size: 0.9rem;
+            color: #ffd700;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        /* 第二阶段样式 - 游戏 */
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: rgba(40, 44, 68, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid #555;
+        }
+        .score, .level, .round, .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .step-images {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        @media (max-width: 992px) {
+            .step-images {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .step-card {
+            background: rgba(40, 44, 68, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: grab;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid #555;
+            height: 150px;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(255, 215, 0, 0.2);
+        }
+        .step-image {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+            background: #222;
+            border-bottom: 1px solid #555;
+        }
+        .step-name {
+            padding: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #ffd700;
+            font-size: 0.9rem;
+        }
+        .step-targets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        @media (max-width: 992px) {
+            .step-targets {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .step-target {
+            background: rgba(40, 44, 68, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: background 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid #555;
+        }
+        .step-target.hovered {
+            background: rgba(255, 215, 0, 0.2);
+        }
+        .step-target.correct {
+            background: rgba(0, 200, 0, 0.3);
+        }
+        .step-target.incorrect {
+            background: rgba(200, 0, 0, 0.3);
+        }
+        .target-image {
+            width: 80px;
+            height: 60px;
+            object-fit: contain;
+            background: #222;
+            border: 2px solid #ffd700;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+        .target-name {
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: #ffd700;
+            color: #1e2238;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(255, 215, 0, 0.4);
+        }
+        button:disabled {
+            background: #777;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(40, 44, 68, 0.8);
+            border-radius: 10px;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid #555;
+        }
+        .instructions {
+            background: rgba(40, 44, 68, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border: 1px solid #555;
+        }
+        .instructions h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+        .instructions ol {
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+        .phase-controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .game-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffd700;
+        }
+        .empty-slot {
+            width: 80px;
+            height: 60px;
+            background: rgba(30, 34, 56, 0.5);
+            border: 2px dashed #ffd700;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>磁粉检测知识小测验</h1>
+            <p>关卡3：磁粉检测步骤排序</p>
+        </header>
+
+        <!-- 第一阶段：分类上传 -->
+        <div class="phase active" id="phase1">
+            <h2>第一步：为每个检测步骤上传图片</h2>
+
+            <div class="step-categories">
+                <div class="category" data-type="preprocess">
+                    <h3>1. 预处理</h3>
+                    <div class="upload-area" id="preprocessUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="preprocess" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="preprocessPreview"></div>
+                    <div class="category-count">已上传: <span id="preprocessCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="record">
+                    <h3>2. 工件测试记录</h3>
+                    <div class="upload-area" id="recordUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="record" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="recordPreview"></div>
+                    <div class="category-count">已上传: <span id="recordCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="illumination">
+                    <h3>3. 光照度检查</h3>
+                    <div class="upload-area" id="illuminationUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="illumination" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="illuminationPreview"></div>
+                    <div class="category-count">已上传: <span id="illuminationCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="lift">
+                    <h3>4. 提升力测试</h3>
+                    <div class="upload-area" id="liftUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="lift" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="liftPreview"></div>
+                    <div class="category-count">已上传: <span id="liftCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="magnetize">
+                    <h3>5. 磁化</h3>
+                    <div class="upload-area" id="magnetizeUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="magnetize" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="magnetizePreview"></div>
+                    <div class="category-count">已上传: <span id="magnetizeCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="spray">
+                    <h3>6. 喷磁悬浮液</h3>
+                    <div class="upload-area" id="sprayUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="spray" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="sprayPreview"></div>
+                    <div class="category-count">已上传: <span id="sprayCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="observe">
+                    <h3>7. 观察缺陷并记录</h3>
+                    <div class="upload-area" id="observeUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="observe" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="observePreview"></div>
+                    <div class="category-count">已上传: <span id="observeCount">0</span> 张</div>
+                </div>
+
+                <div class="category" data-type="clean">
+                    <h3>8. 清洁工件</h3>
+                    <div class="upload-area" id="cleanUpload">
+                        <p>点击或拖拽图片</p>
+                        <input type="file" class="file-input" data-type="clean" accept="image/jpeg,image/png" multiple style="display: none;">
+                    </div>
+                    <div class="preview-container" id="cleanPreview"></div>
+                    <div class="category-count">已上传: <span id="cleanCount">0</span> 张</div>
+                </div>
+            </div>
+
+            <div class="phase-controls">
+                <button id="startGameBtn" disabled>开始游戏</button>
+            </div>
+
+            <div class="instructions">
+                <h3>使用说明 - 第一阶段</h3>
+                <ol>
+                    <li>为每个检测步骤上传至少1张图片</li>
+                    <li>点击或拖拽图片到对应的步骤区域</li>
+                    <li>每个步骤上传的图片越多，游戏内容越丰富</li>
+                    <li>完成所有步骤的图片上传后，点击"开始游戏"按钮</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- 第二阶段：游戏 -->
+        <div class="phase" id="phase2">
+            <div class="game-info">
+                <div class="score">得分: <span id="score">0</span></div>
+                <div class="level">关卡: <span id="level">3</span></div>
+                <div class="round">回合: <span id="round">1</span>/<span id="totalRounds">5</span></div>
+                <div class="timer">时间: <span id="timer">90</span>秒</div>
+            </div>
+
+            <div class="game-title">
+                <h2>拖拽图片到对应的检测步骤上</h2>
+                <p>上方显示了八个检测步骤图片，请将它们拖拽到下方正确的步骤位置</p>
+            </div>
+
+            <div class="game-area">
+                <div class="step-images" id="stepImages">
+                    <!-- 八个步骤图片将由JavaScript动态添加 -->
+                </div>
+
+                <div class="step-targets">
+                    <div class="step-target" data-type="preprocess">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">1. 预处理</div>
+                    </div>
+                    <div class="step-target" data-type="record">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">2. 工件测试记录</div>
+                    </div>
+                    <div class="step-target" data-type="illumination">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">3. 光照度检查</div>
+                    </div>
+                    <div class="step-target" data-type="lift">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">4. 提升力测试</div>
+                    </div>
+                    <div class="step-target" data-type="magnetize">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">5. 磁化</div>
+                    </div>
+                    <div class="step-target" data-type="spray">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">6. 喷磁悬浮液</div>
+                    </div>
+                    <div class="step-target" data-type="observe">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">7. 观察缺陷并记录</div>
+                    </div>
+                    <div class="step-target" data-type="clean">
+                        <div class="empty-slot"></div>
+                        <div class="target-name">8. 清洁工件</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="feedback">
+                <p id="feedbackText">拖拽图片到对应的检测步骤区域开始游戏！</p>
+            </div>
+
+            <div class="controls">
+                <button id="nextBtn">下一回合</button>
+                <button id="resetBtn">重新开始</button>
+            </div>
+
+            <div class="instructions">
+                <h3>使用说明 - 第二阶段</h3>
+                <ol>
+                    <li>上方显示八个检测步骤图片，每种步骤一个</li>
+                    <li>将图片拖拽到下方对应的检测步骤位置上</li>
+                    <li>匹配正确得分，图片会停留在正确位置</li>
+                    <li>匹配错误扣分，图片会返回原处</li>
+                    <li>完成后点击"下一回合"继续游戏</li>
+                    <li>点击"重新开始"可以返回图片上传阶段</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const stepTypes = ['preprocess', 'record', 'illumination', 'lift', 'magnetize', 'spray', 'observe', 'clean'];
+        const stepNames = {
+            'preprocess': '1. 预处理',
+            'record': '2. 工件测试记录',
+            'illumination': '3. 光照度检查',
+            'lift': '4. 提升力测试',
+            'magnetize': '5. 磁化',
+            'spray': '6. 喷磁悬浮液',
+            'observe': '7. 观察缺陷并记录',
+            'clean': '8. 清洁工件'
+        };
+
+        let categorizedImages = {
+            preprocess: [],
+            record: [],
+            illumination: [],
+            lift: [],
+            magnetize: [],
+            spray: [],
+            observe: [],
+            clean: []
+        };
+
+        let gameImages = [];
+        let score = 0;
+        let level = 3; // 第三关卡
+        let round = 1;
+        let totalRounds = 5;
+        let timeLeft = 90;
+        let timer;
+        let matchedPairs = 0;
+
+        // 元素引用
+        const phase1 = document.getElementById('phase1');
+        const phase2 = document.getElementById('phase2');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const stepImages = document.getElementById('stepImages');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const roundElement = document.getElementById('round');
+        const totalRoundsElement = document.getElementById('totalRounds');
+        const timerElement = document.getElementById('timer');
+        const feedbackElement = document.getElementById('feedbackText');
+        const nextButton = document.getElementById('nextBtn');
+        const resetButton = document.getElementById('resetBtn');
+
+        // 初始化事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置上传区域事件
+            stepTypes.forEach(type => {
+                const uploadArea = document.getElementById(`${type}Upload`);
+                const fileInput = uploadArea.querySelector('.file-input');
+
+                // 点击上传区域触发文件选择
+                uploadArea.addEventListener('click', () => {
+                    fileInput.click();
+                });
+
+                // 文件选择事件
+                fileInput.addEventListener('change', (e) => {
+                    handleFileSelect(e, type);
+                });
+
+                // 拖拽事件
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('highlight');
+                });
+
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('highlight');
+                });
+
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('highlight');
+
+                    if (e.dataTransfer.files.length > 0) {
+                        fileInput.files = e.dataTransfer.files;
+                        handleFileSelect(e, type);
+                    }
+                });
+            });
+
+            // 开始游戏按钮
+            startGameBtn.addEventListener('click', startGame);
+
+            // 游戏控制按钮
+            nextButton.addEventListener('click', prepareNextRound);
+            resetButton.addEventListener('click', resetGame);
+        });
+
+        // 处理文件选择
+        function handleFileSelect(e, type) {
+            const files = e.target.files || e.dataTransfer.files;
+            const previewContainer = document.getElementById(`${type}Preview`);
+            const countElement = document.getElementById(`${type}Count`);
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+
+                // 只接受图片文件
+                if (!file.type.match('image.*')) {
+                    continue;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // 存储图片数据
+                    categorizedImages[type].push({
+                        data: e.target.result,
+                        name: file.name,
+                        type: type
+                    });
+
+                    // 更新预览
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'preview-item';
+                    img.title = file.name;
+                    previewContainer.appendChild(img);
+
+                    // 更新计数
+                    countElement.textContent = categorizedImages[type].length;
+
+                    // 检查是否可以开始游戏
+                    checkStartGameButton();
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // 检查是否可以开始游戏
+        function checkStartGameButton() {
+            let canStart = true;
+
+            // 检查每种类型是否至少有1张图片
+            for (const type of stepTypes) {
+                if (categorizedImages[type].length < 1) {
+                    canStart = false;
+                    break;
+                }
+            }
+
+            startGameBtn.disabled = !canStart;
+        }
+
+        // 开始游戏
+        function startGame() {
+            // 切换到游戏阶段
+            phase1.classList.remove('active');
+            phase2.classList.add('active');
+
+            // 初始化游戏状态
+            score = 0;
+            level = 3;
+            round = 1;
+            totalRounds = 5;
+            timeLeft = 90;
+            matchedPairs = 0;
+
+            scoreElement.textContent = score;
+            levelElement.textContent = level;
+            roundElement.textContent = round;
+            totalRoundsElement.textContent = totalRounds;
+            timerElement.textContent = timeLeft;
+
+            // 准备游戏图片
+            prepareGameImages();
+
+            // 开始计时
+            startTimer();
+
+            // 设置拖拽功能
+            setupDragAndDrop();
+        }
+
+        // 准备游戏图片 - 每种类型选一个，共八个
+        function prepareGameImages() {
+            gameImages = [];
+            stepImages.innerHTML = '';
+
+            // 从每种类型中随机选择一张图片
+            const selectedImages = [];
+
+            for (const type of stepTypes) {
+                if (categorizedImages[type].length > 0) {
+                    const randomIndex = Math.floor(Math.random() * categorizedImages[type].length);
+                    selectedImages.push(categorizedImages[type][randomIndex]);
+                }
+            }
+
+            // 打乱顺序
+            shuffleArray(selectedImages);
+
+            // 创建图片卡片
+            selectedImages.forEach((image, index) => {
+                const card = document.createElement('div');
+                card.className = 'step-card';
+                card.dataset.type = image.type;
+                card.draggable = true;
+                card.id = `card-${index}`;
+
+                const img = document.createElement('img');
+                img.src = image.data;
+                img.className = 'step-image';
+                img.alt = image.name;
+
+                const name = document.createElement('div');
+                name.className = 'step-name';
+                name.textContent = `步骤 ${index + 1}`;
+
+                card.appendChild(img);
+                card.appendChild(name);
+                stepImages.appendChild(card);
+
+                // 存储图片引用
+                gameImages.push({
+                    element: card,
+                    type: image.type,
+                    matched: false
+                });
+            });
+
+            feedbackElement.textContent = "请将上方的八个步骤图片拖拽到下方对应的步骤位置";
+        }
+
+        // 打乱数组顺序
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 设置拖拽功能
+        function setupDragAndDrop() {
+            const stepCards = document.querySelectorAll('.step-card');
+            const stepTargets = document.querySelectorAll('.step-target');
+
+            stepCards.forEach(card => {
+                card.addEventListener('dragstart', dragStart);
+                card.addEventListener('dragend', dragEnd);
+            });
+
+            stepTargets.forEach(target => {
+                target.addEventListener('dragover', dragOver);
+                target.addEventListener('dragenter', dragEnter);
+                target.addEventListener('dragleave', dragLeave);
+                target.addEventListener('drop', drop);
+            });
+        }
+
+        // 拖拽功能函数
+        function dragStart() {
+            this.classList.add('dragging');
+        }
+
+        function dragEnd() {
+            this.classList.remove('dragging');
+        }
+
+        function dragOver(e) {
+            e.preventDefault();
+        }
+
+        function dragEnter(e) {
+            e.preventDefault();
+            this.classList.add('hovered');
+        }
+
+        function dragLeave() {
+            this.classList.remove('hovered');
+        }
+
+        function drop(e) {
+            e.preventDefault();
+            this.classList.remove('hovered');
+
+            const draggedCard = document.querySelector('.dragging');
+            const stepType = draggedCard.dataset.type;
+            const targetType = this.dataset.type;
+
+            if (stepType === targetType) {
+                // 正确匹配
+                this.classList.add('correct');
+
+                // 隐藏原始卡片
+                draggedCard.style.visibility = 'hidden';
+
+                // 在目标位置显示图片
+                const emptySlot = this.querySelector('.empty-slot');
+                const img = document.createElement('img');
+                img.src = draggedCard.querySelector('.step-image').src;
+                img.className = 'target-image';
+                emptySlot.replaceWith(img);
+
+                score += 10 * level;
+                scoreElement.textContent = score;
+                matchedPairs++;
+
+                // 找到对应的游戏图片对象并标记为已匹配
+                const cardId = draggedCard.id;
+                const cardIndex = parseInt(cardId.split('-')[1]);
+                gameImages[cardIndex].matched = true;
+
+                feedbackElement.innerHTML = `<span style="color: #ffd700;">正确！</span>`;
+
+                // 检查是否所有图片都已匹配
+                if (matchedPairs === gameImages.length) {
+                    feedbackElement.innerHTML += `<br><span style="color: #ffd700;">恭喜！你已完成本轮匹配！</span>`;
+
+                    // 自动进入下一回合
+                    setTimeout(() => {
+                        if (round < totalRounds) {
+                            prepareNextRound();
+                        } else {
+                            feedbackElement.innerHTML += `<br><span style="color: #ffd700;">恭喜！你已完成所有回合！最终得分: ${score}</span>`;
+                        }
+                    }, 2000);
+                }
+            } else {
+                // 错误匹配
+                this.classList.add('incorrect');
+                setTimeout(() => {
+                    this.classList.remove('incorrect');
+                }, 1000);
+
+                feedbackElement.innerHTML = `<span style="color: #ff6b6b;">不正确！</span> 再试一次。`;
+                if (score > 0) {
+                    score -= 5;
+                    scoreElement.textContent = score;
+                }
+
+                // 图片返回原处
+                setTimeout(() => {
+                    draggedCard.style.transform = 'translate(0, 0)';
+                }, 1000);
+            }
+        }
+
+        // 准备下一回合
+        function prepareNextRound() {
+            // 更新回合计数
+            round++;
+            roundElement.textContent = round;
+
+            // 如果完成所有回合，增加关卡
+            if (round > totalRounds) {
+                level++;
+                round = 1;
+                totalRounds += 2; // 每关增加回合数
+
+                levelElement.textContent = level;
+                roundElement.textContent = round;
+                totalRoundsElement.textContent = totalRounds;
+            }
+
+            // 重置匹配状态
+            const stepTargets = document.querySelectorAll('.step-target');
+            stepTargets.forEach(target => {
+                target.classList.remove('correct');
+                target.classList.remove('incorrect');
+
+                // 恢复空位
+                const targetImage = target.querySelector('.target-image');
+                if (targetImage) {
+                    const emptySlot = document.createElement('div');
+                    emptySlot.className = 'empty-slot';
+                    targetImage.replaceWith(emptySlot);
+                }
+            });
+
+            matchedPairs = 0;
+
+            // 准备新的游戏图片
+            prepareGameImages();
+
+            // 重新设置拖拽功能
+            setupDragAndDrop();
+
+            // 重置计时器
+            timeLeft = 90;
+            timerElement.textContent = timeLeft;
+            clearInterval(timer);
+            startTimer();
+        }
+
+        // 游戏计时器
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    feedbackElement.innerHTML = '<span style="color: #ff6b6b;">时间到！本轮结束。</span>';
+
+                    // 自动进入下一回合
+                    setTimeout(() => {
+                        if (round < totalRounds) {
+                            prepareNextRound();
+                        } else {
+                            feedbackElement.innerHTML += `<br><span style="color: #ffd700;">游戏结束！最终得分: ${score}</span>`;
+                        }
+                    }, 2000);
+                }
+            }, 1000);
+        }
+
+        // 重置游戏
+        function resetGame() {
+            clearInterval(timer);
+
+            // 返回上传阶段
+            phase2.classList.remove('active');
+            phase1.classList.add('active');
+
+            // 重置游戏状态
+            gameImages = [];
+        }
+    </script>
+</body>
+</html>
